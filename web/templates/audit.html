@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Zach Prod — Audit de chaîne</title>
+    <link rel="stylesheet" href="/static/zach-prod.css?v=20260827-bg">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #0f172a; color: #e2e8f0; }
+        .navbar { background: #1e293b; padding: 1rem 2rem; display: flex; align-items: center; gap: 2rem; border-bottom: 1px solid #334155; flex-wrap: wrap; }
+        .navbar h1 { color: #3b82f6; font-size: 1.3rem; }
+        .navbar a { color: #94a3b8; text-decoration: none; font-size: 0.9rem; padding: 0.3rem 0.8rem; border-radius: 4px; }
+        .navbar a:hover { color: #fff; background: #334155; }
+        .navbar a.active { color: #3b82f6; background: #1e3a5f; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 2rem; }
+        h2 { margin-bottom: 1rem; font-size: 1.4rem; }
+        p.sub { color: #64748b; margin-bottom: 1.5rem; font-size: 0.9rem; }
+
+        .search-box { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+        .search-box input { flex: 1; min-width: 200px; padding: 0.7rem; border-radius: 6px; border: 1px solid #334155; background: #1e293b; color: #fff; font-size: 0.95rem; }
+        .search-box input:focus { outline: none; border-color: #3b82f6; }
+        .btn { padding: 0.7rem 1.5rem; border: none; border-radius: 6px; cursor: pointer; font-size: 0.9rem; color: #fff; }
+        .btn-primary { background: #3b82f6; }
+        .btn-primary:hover { background: #2563eb; }
+        .btn-secondary { background: #334155; }
+        .btn-secondary:hover { background: #475569; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .card { background: #1e293b; border-radius: 8px; padding: 1.5rem; margin-bottom: 1rem; border: 1px solid #334155; }
+        .card h3 { color: #94a3b8; font-size: 0.8rem; text-transform: uppercase; margin-bottom: 0.8rem; letter-spacing: 0.05em; }
+        .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.8rem; margin-bottom: 1rem; }
+        .stat-item { background: #0f172a; padding: 1rem; border-radius: 6px; text-align: center; }
+        .stat-item .value { font-size: 1.4rem; font-weight: bold; color: #f1f5f9; }
+        .stat-item .label { font-size: 0.75rem; color: #64748b; margin-top: 0.2rem; }
+        .stat-item .sub-value { font-size: 0.8rem; color: #94a3b8; margin-top: 0.3rem; }
+
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 0.55rem 0.7rem; text-align: left; font-size: 0.85rem; border-bottom: 1px solid #334155; }
+        th { color: #64748b; font-weight: 600; font-size: 0.72rem; text-transform: uppercase; }
+        tr:hover { background: #0f172a; }
+
+        .badge { font-size: 0.7rem; padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: 600; }
+        .badge-ok { background: #064e3b; color: #34d399; }
+        .badge-warn { background: #451a03; color: #fb923c; }
+        .badge-haute { background: #450a0a; color: #f87171; }
+        .badge-moyenne { background: #451a03; color: #fbbf24; }
+        .badge-info { background: #1e3a5f; color: #60a5fa; }
+
+        .reco-item { display: flex; gap: 0.8rem; padding: 0.7rem 0; border-bottom: 1px solid #1e293b; align-items: flex-start; }
+        .reco-item:last-child { border-bottom: none; }
+        .reco-item .reco-title { font-weight: 600; color: #f1f5f9; font-size: 0.9rem; }
+        .reco-item .reco-detail { color: #94a3b8; font-size: 0.82rem; margin-top: 0.2rem; }
+
+        .tag { display: inline-block; background: #1e3a5f; color: #93c5fd; padding: 0.25rem 0.6rem; border-radius: 4px; font-size: 0.75rem; margin: 0.15rem; }
+        .motif { background: #0f172a; border: 1px solid #334155; padding: 0.5rem 0.8rem; border-radius: 6px; display: inline-block; margin: 0.25rem; }
+        .motif .mot { font-weight: bold; color: #fbbf24; font-size: 0.9rem; }
+        .motif .freq { color: #64748b; font-size: 0.75rem; }
+
+        .error { color: #f87171; padding: 1rem; background: #450a0a; border-radius: 6px; margin-bottom: 1rem; }
+        .loading { color: #94a3b8; text-align: center; padding: 2rem; }
+        .compare-row { display: flex; gap: 1rem; overflow-x: auto; }
+        .compare-card { background: #0f172a; border-radius: 8px; padding: 1.2rem; min-width: 280px; flex: 1; border: 1px solid #334155; }
+        .compare-card.mine { border-color: #3b82f6; }
+        .compare-card h4 { color: #3b82f6; font-size: 0.95rem; margin-bottom: 0.8rem; }
+        .compare-card .metric { display: flex; justify-content: space-between; padding: 0.3rem 0; font-size: 0.82rem; border-bottom: 1px solid #1e293b; }
+        .compare-card .metric .m-label { color: #64748b; }
+        .compare-card .metric .m-value { color: #f1f5f9; font-weight: 600; }
+
+        .footer { text-align: center; padding: 2rem; color: #475569; font-size: 0.8rem; }
+        .hidden { display: none; }
+        .section-title { color: #3b82f6; font-size: 1.1rem; margin: 1.5rem 0 0.8rem; display: flex; align-items: center; gap: 0.5rem; }
+        .mini { font-size: 0.8rem; color: #64748b; }
+        .bar-wrap { background: #0f172a; border-radius: 4px; height: 8px; overflow: hidden; margin-top: 0.2rem; }
+        .bar { height: 100%; background: #3b82f6; border-radius: 4px; }
+        .bar.green { background: #34d399; }
+        .bar.red { background: #f87171; }
+        .audit-tabs,.format-tabs { display:flex; gap:.45rem; flex-wrap:wrap; margin:.75rem 0 1rem; border-bottom:1px solid #334155; padding-bottom:.55rem; }
+        .audit-tab,.format-tab { background:#0f172a; color:#cbd5e1; border:1px solid #334155; padding:.58rem .85rem; border-radius:7px; cursor:pointer; }
+        .audit-tab[aria-selected="true"],.format-tab[aria-selected="true"] { background:#1d4ed8; border-color:#3b82f6; color:#fff; }
+        .audit-pane[hidden],.format-pane[hidden] { display:none!important; }
+        .table-scroll { overflow-x:auto; }
+        .table-scroll table { min-width:900px; }
+        .audit-note { padding:.8rem 1rem; border:1px solid #475569; border-radius:7px; background:#0f172a; color:#cbd5e1; margin:.65rem 0; }
+        .retention-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(310px,1fr)); gap:.8rem; }
+        .retention-card { background:#0f172a; border:1px solid #334155; border-radius:8px; padding:1rem; }
+        .retention-card svg { width:100%; height:125px; display:block; margin:.5rem 0; }
+    </style>
+    <link rel="stylesheet" href="/static/zach-motion.css?v=3">
+    <script defer src="/static/zach-motion.js?v=3"></script>
+    <link rel="stylesheet" href="/static/zach-app-shell.css?v=20261020">
+    <script defer src="/static/zach-app-shell.js?v=20261020"></script>
+</head>
+<body class="page-audit">
+    <nav class="navbar">
+        <h1>Zach Prod</h1>
+        <a href="/">Dashboard</a>
+        <a href="/automation">Automation</a>
+        <a href="/edition">Edition</a>
+        <a href="/channels">Chaînes</a>
+        <a href="/youtube">YouTube</a>
+        <a href="/audit" class="active">Audit de chaîne</a>
+        <a href="/apprentissage">Apprentissage</a>
+        <a href="/config">Configuration</a>
+        <div style="margin-left:auto; display:flex; gap:1.1rem; align-items:center; font-size:0.8rem; color:#94a3b8; white-space:nowrap;" title="Etat du PC">
+            <span>CPU <b id="stCpu" style="color:#e2e8f0;">-</b>%</span>
+            <span>RAM <b id="stRam" style="color:#e2e8f0;">-</b>%</span>
+            <span>DISK <b id="stDisk" style="color:#e2e8f0;">-</b>%</span>
+            <span>GPU <b id="stGpu" style="color:#e2e8f0;">-</b></span>
+        </div>
+    </nav>
+    <div class="container">
+        <h2>🎯 Audit de chaîne &amp; analyse comparative</h2>
+        <p class="sub">
+            Audite ta chaîne, découvre ce qui a déjà fonctionné, compare-toi à d'autres chaînes
+            et obtiens des idées concrètes à tester pour améliorer tes performances.
+        </p>
+
+        <div class="card">
+            <h3>Auditer ma chaîne (via OAuth)</h3>
+            <p class="mini" style="margin-bottom:0.8rem;">Optionnel : ajoute des chaînes concurrentes (séparées par des virgules) pour les comparer.</p>
+            <div class="search-box">
+                <input type="text" id="concurrentsInput" placeholder="Chaînes à comparer (ex: JesusFilm, Desiring God, PrayerHub)">
+                <button class="btn btn-primary" id="btnAuditMoi" onclick="auditerMaChaine()">Auditer ma chaîne</button>
+            </div>
+            <div id="auditMoiStatus" class="mini"></div>
+        </div>
+
+        <div class="card">
+            <h3>📡 Chaîne sous surveillance</h3>
+            <p class="mini" style="margin-bottom:0.8rem;">
+                Sélectionne la chaîne que tu veux surveiller (ta chaîne par exemple). Ses stats
+                (abonnés, vues, vidéos) resteront toujours visibles sur le Dashboard et l'IA la
+                vérifie pour savoir comment avancer.
+            </p>
+            <div class="search-box">
+                <input type="text" id="cibleInput" placeholder="Nom, @handle ou ID UC... de ta chaîne" onkeydown="if(event.key==='Enter')mettreSousSurveillance()">
+                <button class="btn btn-primary" id="btnCible" onclick="mettreSousSurveillance()">Mettre sous surveillance</button>
+            </div>
+            <div id="cibleActuelle" class="mini" style="margin-bottom:0.5rem;"></div>
+            <div id="cibleStatus" class="mini"></div>
+        </div>
+
+        <div class="card">
+            <h3>Auditer une autre chaîne</h3>
+            <div class="search-box">
+                <input type="text" id="channelInput" placeholder="Nom ou lien d'une chaîne (ex: JesusFilm)" onkeydown="if(event.key==='Enter')auditerChaine()">
+                <button class="btn btn-secondary" onclick="auditerChaine()">Auditer</button>
+            </div>
+            <div id="auditAutreStatus" class="mini"></div>
+        </div>
+
+        <div id="loading" class="loading hidden">Analyse en cours... (cela peut prendre 30-60 secondes)</div>
+        <div id="error" class="error hidden"></div>
+
+        <!-- ===== RESULTAT AUDIT MA CHAINE ===== -->
+        <div id="resultatMoi" class="hidden">
+            <div class="section-title">📊 Audit de ma chaîne — données classées par objectif</div>
+            <div class="audit-tabs" role="tablist" aria-label="Catégories de l’audit">
+                <button class="audit-tab" role="tab" aria-selected="true" aria-controls="auditPaneProgress" onclick="ouvrirOngletAudit('Progress')">Vue de la chaîne</button>
+                <button class="audit-tab" role="tab" aria-selected="false" aria-controls="auditPaneRecent" onclick="ouvrirOngletAudit('Recent')">Dernières vidéos</button>
+                <button class="audit-tab" role="tab" aria-selected="false" aria-controls="auditPaneFidelity" onclick="ouvrirOngletAudit('Fidelity')">Fidélisation &amp; CTR</button>
+                <button class="audit-tab" role="tab" aria-selected="false" aria-controls="auditPaneAdvice" onclick="ouvrirOngletAudit('Advice')">Conseils &amp; expériences</button>
+                <button class="audit-tab" role="tab" aria-selected="false" aria-controls="auditPaneAudience" onclick="ouvrirOngletAudit('Audience')">Audience &amp; commentaires</button>
+            </div>
+            <section id="auditPaneProgress" class="audit-pane" role="tabpanel">
+                <div class="card"><h3>Avancement de la chaîne</h3><div class="stat-grid" id="maChaineStats"></div><div id="channelProgress28d"></div><div id="channelProgressChart"></div></div>
+                <div class="card"><h3>Meilleures vidéos récentes par format</h3><div id="topByFormat"></div></div>
+                <div class="card"><h3>Meilleures vidéos historiques · séparées par format</h3><div id="topHistoricalByFormat"></div></div>
+            </section>
+            <section id="auditPaneRecent" class="audit-pane" role="tabpanel" hidden>
+                <div class="audit-note">Les formats sont analysés séparément. L’API publique ne révèle pas toujours l’orientation d’une vidéo : les vidéos de 3 minutes ou moins sont donc classées « Shorts probables » sauf signal explicite #Shorts. Pour les Shorts, les vues démarrées et les vues engagées sont distinctes; la différence n’est pas une mesure exacte des balayages. Le CTR concerne les impressions de miniature et ne mesure pas le choix de regarder dans le flux Shorts. Il est rattaché à chaque vidéo par son ID, pas choisi parmi les meilleures : une valeur apparaît seulement si le rapport quotidien contient des impressions mesurées pour cette vidéo; « — » signifie que le rapport n’a pas encore fourni de ligne exploitable ou qu’il n’y a pas d’impressions mesurées.</div>
+                <div class="format-tabs" role="tablist" aria-label="Format des vidéos">
+                    <button class="format-tab" role="tab" aria-selected="true" aria-controls="formatPaneShorts" onclick="ouvrirFormatAudit('Shorts')">Shorts</button>
+                    <button class="format-tab" role="tab" aria-selected="false" aria-controls="formatPaneLong" onclick="ouvrirFormatAudit('Long')">Vidéos longues</button>
+                    <button class="format-tab" role="tab" aria-selected="false" aria-controls="formatPaneLives" onclick="ouvrirFormatAudit('Lives')">Lives</button>
+                </div>
+                <section id="formatPaneShorts" class="format-pane" role="tabpanel"><div id="formatStatsShorts" class="stat-grid"></div><div class="table-scroll"><table><thead><tr><th>Vidéo</th><th>Publication</th><th>Vues cumulées</th><th>Vues engagées · <span data-audit-period-label>période</span></th><th>Likes / comm.</th><th>Engagement · <span data-audit-period-label>période</span></th><th>Durée</th><th>Heures vues · <span data-audit-period-label>période</span></th><th>Durée moyenne · <span data-audit-period-label>période</span></th><th>Vues/h · 7 j</th><th>Heures/j · 7 j</th><th>CTR / impressions · <span data-audit-period-label>période</span></th><th>Hypothèse</th></tr></thead><tbody id="auditRowsShort"></tbody></table></div></section>
+                <section id="formatPaneLong" class="format-pane" role="tabpanel" hidden><div id="formatStatsLong" class="stat-grid"></div><div class="table-scroll"><table><thead><tr><th>Vidéo</th><th>Publication</th><th>Vues cumulées</th><th>Vues engagées · <span data-audit-period-label>période</span></th><th>Likes / comm.</th><th>Engagement · <span data-audit-period-label>période</span></th><th>Durée</th><th>Heures vues · <span data-audit-period-label>période</span></th><th>Durée moyenne · <span data-audit-period-label>période</span></th><th>Vues/h · 7 j</th><th>Heures/j · 7 j</th><th>CTR / impressions · <span data-audit-period-label>période</span></th><th>Hypothèse</th></tr></thead><tbody id="auditRowsLong"></tbody></table></div></section>
+                <section id="formatPaneLives" class="format-pane" role="tabpanel" hidden><div id="formatStatsLives" class="stat-grid"></div><div class="table-scroll"><table><thead><tr><th>Live / replay</th><th>Publication</th><th>Vues cumulées</th><th>Vues engagées · <span data-audit-period-label>période</span></th><th>Likes / comm.</th><th>Engagement · <span data-audit-period-label>période</span></th><th>Durée</th><th>Heures vues · <span data-audit-period-label>période</span></th><th>Durée moyenne · <span data-audit-period-label>période</span></th><th>Vues/h · 7 j</th><th>Heures/j · 7 j</th><th>CTR / impressions · <span data-audit-period-label>période</span></th><th>Hypothèse</th></tr></thead><tbody id="auditRowsLives"></tbody></table></div></section>
+            </section>
+            <section id="auditPaneFidelity" class="audit-pane" role="tabpanel" hidden>
+                <div class="card"><h3>Analyse de fidélisation des spectateurs</h3><div id="analyticsAccess" class="audit-note"></div><div id="dataQualityAudit" class="audit-note"></div><div class="audit-note">Précision : YouTube fournit ici un ratio de lectures par segment, qui peut dépasser 100 % lorsqu’un passage est revu. Une baisse de ce ratio n’est donc pas une mesure exacte du nombre de spectateurs qui quittent la vidéo. Les petites audiences rendent aussi la courbe plus variable.</div><div id="retentionCharts" class="retention-grid"></div></div>
+                <div class="card"><h3>Comparaison à durée de publication égale</h3><p class="mini">Moyennes parmi les vidéos ayant atteint chaque âge. Les rapports Analytics sont quotidiens : les fenêtres 24 h/48 h sont des approximations par jour de publication, pas des mesures à l’heure exacte. Les valeurs sont cumulées depuis la publication.</p><div id="ageComparison"></div></div>
+                <div class="card"><h3>Analyse des scripts associés aux vidéos</h3><p class="mini">Rattachement par ID YouTube depuis les fichiers d’upload locaux. L’analyse reste descriptive; aucune cause n’est inférée, et aucune correspondance à la rétention n’est créée sans transcription horodatée.</p><div id="scriptAuditSummary"></div></div>
+                <div class="card"><h3>Comment lire les diagnostics</h3><p class="mini">CTR bas avec visionnage moyen élevé peut suggérer de tester titre/miniature. CTR élevé avec visionnage bas peut suggérer un décalage entre promesse et contenu. Ce sont des pistes, jamais des causes prouvées. L’API de fidélisation mesure les segments rejoués et son ratio peut dépasser 100 %.</p></div>
+            </section>
+            <section id="auditPaneAdvice" class="audit-pane" role="tabpanel" hidden>
+                <div class="card"><h3>📋 Rapport pour une IA externe</h3><p class="mini">Les deux formats reprennent la période, les sources, les hypothèses, les données absentes et les expériences connues.</p><button class="btn btn-secondary" id="copyAuditBrief" type="button" onclick="copierBriefAudit()">Copier le brief lisible</button> <button class="btn btn-secondary" type="button" onclick="copierBriefAuditJSON()">Copier les données JSON</button><span id="copyAuditBriefStatus" class="mini" style="margin-left:.6rem;"></span></div>
+                <div class="card"><h3>🧭 Décisions de contenu</h3><p class="mini">Les contenus à revoir sont des signaux de décision : rien n’est supprimé ou arrêté automatiquement.</p><div id="suiviActionsAudit" style="margin:.8rem 0;"></div><div class="form-group" style="max-width:420px; margin:.75rem 0 1rem;"><label for="periodeDecisions">Période analysée</label><select id="periodeDecisions"><option value="24h">Dernier jour traité (approx. 24 h)</option><option value="48h">2 derniers jours traités (approx. 48 h)</option><option value="7j">7 derniers jours</option><option value="28j" selected>28 derniers jours</option><option value="tout">Jusqu’à 365 jours</option><option value="personnalisee">Période personnalisée</option></select><div id="datesPeriodePersonnalisee" style="display:none;gap:.5rem;margin-top:.5rem"><input id="dateDebutAudit" type="date" aria-label="Date de début"><input id="dateFinAudit" type="date" aria-label="Date de fin"></div><div class="mini">Les rapports YouTube Analytics sont quotidiens : 24 h/48 h sont des jours calendaires traités, pas une fenêtre horaire exacte.</div><div class="mini">Relance l’audit après avoir changé la période.</div></div><div id="diagnosticParFormat"></div><h4 style="margin-top:1rem;">💬 Ce que l’audience demande</h4><div id="attentesAudience"></div></div>
+                <div class="card"><h3>🔑 Tendances séparées par format</h3><div id="patternsByFormat"></div><div id="patternsMoi" class="mini" style="margin:.5rem 0 .8rem;"></div><div id="motifsMoi"></div></div>
+                <div class="card"><h3>💡 Recommandations</h3><div id="recommandationsMoi"></div></div><div class="card"><h3>🧪 Idées et expériences à tester</h3><div id="ideesMoi"></div><p class="mini">Enregistre une hypothèse, les variables modifiées et celles gardées constantes. Studio IA suit le résultat sans conclure à une causalité non démontrée.</p><div style="display:grid;gap:.5rem;max-width:700px"><textarea id="auditExperimentHypothesis" rows="2" placeholder="Hypothèse à tester"></textarea><select id="auditExperimentFormat"><option value="shorts">Shorts</option><option value="longue">Vidéos longues</option><option value="live">Lives</option></select><input id="auditExperimentChanged" placeholder="Éléments modifiés (séparés par des virgules)"><input id="auditExperimentKept" placeholder="Éléments conservés (séparés par des virgules)"><input id="auditExperimentMetrics" placeholder="Indicateurs de succès (ex. CTR, durée moyenne)"><label class="mini">Durée d’évaluation en jours <input id="auditExperimentDays" type="number" min="1" max="365" value="7" style="width:90px"></label><button class="btn btn-secondary" type="button" onclick="creerExperienceAudit()">Enregistrer l’expérience</button><span id="auditExperimentStatus" class="mini"></span></div><div id="auditExperimentsList" style="margin-top:.8rem"></div></div><div class="card"><h3>📈 Scénarios statistiques</h3><div id="predictionsMoi"></div></div><div class="card"><h3>📅 Rythme de publication par format</h3><div id="planRythmeByFormat"></div></div>
+            </section>
+            <section id="auditPaneAudience" class="audit-pane" role="tabpanel" hidden></section>
+        </div>
+
+        <!-- ===== COMMENTAIRES YOUTUBE (besoins des prieurs) ===== -->
+        <div class="card" style="margin-top:1rem;" id="commentsAuditCard">
+            <h3>💬 Commentaires des vidéos — les besoins des prieurs</h3>
+            <p class="mini" style="margin-bottom:0.8rem;">
+                L'analyse lit l'historique des commentaires publics de tes vidéos pour comprendre ce qui touche
+                les gens : prières qu'ils font, besoins (guérison, protection, repos...), et les noms
+                à citer dans les prochaines vidéos. Elle reprend localement là où elle s'était arrêtée.
+                Ces résultats alimentent aussi la génération de contenu. Vérifie toute intention personnelle avant usage; le brief externe n’inclut ni nom ni texte brut. Aucun commentaire ou message n’est publié automatiquement.
+            </p>
+            <button class="btn btn-primary" id="btnComments" onclick="analyserCommentaires()">Analyser les commentaires</button>
+            <span id="commentsStatus" class="mini" style="margin-left:0.6rem;"></span>
+            <div id="commentsResult" style="margin-top:0.8rem;"><span class="mini">Chargement de la dernière analyse...</span></div>
+            <div style="margin-top:0.8rem;">
+                <button class="btn btn-secondary" id="btnOldComments" onclick="chargerCommentairesHistoriques(true)">Voir tous les commentaires récents</button>
+                <div id="commentsArchive" class="mini" style="margin-top:0.6rem;"></div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top:1rem;" id="assignedRepliesCard">
+            <h3>🔗 Attribuer une vidéo à un commentaire</h3>
+            <p class="mini" style="margin-bottom:.75rem;">
+                Importe un fichier indiquant le titre de la vidéo et le nom ou @handle de la personne. Studio IA cherchera son commentaire, préparera une réponse avec le lien vidéo et te montrera tout avant l’envoi.
+            </p>
+            <div style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-bottom:.6rem;">
+                <label class="mini" for="replyYoutubeAccount">Compte YouTube :</label>
+                <select id="replyYoutubeAccount" style="padding:.5rem;background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:5px;">
+                    <option value="">Compte actif de Studio IA</option>
+                </select>
+                <input type="file" id="replyAssignmentFile" accept=".txt,.csv,.tsv,text/plain,text/csv" />
+                <button class="btn btn-primary" id="btnPrepareReplies" onclick="preparerReponsesAttribuees()">Trouver les commentaires et préparer l’aperçu</button>
+            </div>
+            <a class="mini" href="/static/comment_attributions_template.txt" download>Télécharger un modèle de fichier TXT</a>
+            <details style="margin:.5rem 0 1rem;">
+                <summary class="mini" style="cursor:pointer;">Format du fichier</summary>
+                <pre class="mini" style="white-space:pre-wrap;background:#0f172a;padding:.7rem;margin-top:.5rem;border-radius:5px;">Titre vidéo | @personne | vidéo où se trouve le commentaire (facultatif) | extrait du commentaire (facultatif) | réponse personnalisée (facultatif)
+Prière pour retrouver la paix | @MarieExemple | https://youtu.be/VIDEO_SOURCE | priez pour mon fils
+
+Tu peux aussi fournir un CSV avec les colonnes video,personne,source_video,comment,message. Pour la réponse personnalisée, {titre}, {lien} et {personne} sont remplacés automatiquement.</pre>
+            </details>
+            <div class="mini" style="margin-bottom:.7rem;color:#fbbf24;">Les réponses sont publiques. YouTube n’assure pas une notification pour un @nom écrit dans le texte; la réponse est publiée directement sous le commentaire. Les liens dans les commentaires de Shorts peuvent ne pas être cliquables. Vérifie les destinataires et les textes dans l’aperçu.</div>
+            <div id="assignedRepliesStatus" class="mini"></div>
+            <div id="assignedRepliesPreview" style="margin-top:.75rem;"></div>
+        </div>
+
+        <!-- ===== COMPARAISON ===== -->
+        <div id="resultatComparaison" class="hidden">
+            <div class="section-title">⚖️ Comparaison avec d'autres chaînes</div>
+            <div class="card">
+                <div class="compare-row" id="compareRow"></div>
+            </div>
+            <div class="card">
+                <h3>Leurs tops à copier</h3>
+                <div id="topsConcurrents"></div>
+            </div>
+        </div>
+
+        <!-- ===== RESULTAT AUDIT AUTRE CHAINE ===== -->
+        <div id="resultatAutre" class="hidden">
+            <div class="section-title">🔍 Audit de la chaîne sélectionnée</div>
+            <div class="card">
+                <h3>Vue d'ensemble</h3>
+                <div class="stat-grid" id="autreChaineStats"></div>
+            </div>
+            <div class="card">
+                <h3>Recommandations</h3>
+                <div id="recommandationsAutre"></div>
+            </div>
+            <div class="card">
+                <h3>Leurs motifs gagnants</h3>
+                <div id="motifsAutre"></div>
+            </div>
+        </div>
+
+        <!-- ===== APPRENTISSAGE CROISE ===== -->
+        <div class="card" style="margin-top:1rem;" id="learningAuditCard">
+            <h3>🧠 Apprentissage croisé (tous les audits sauvegardés)</h3>
+            <div id="apprentissage"></div>
+        </div>
+    </div>
+
+    <div class="footer">Zach Prod — Audit de chaîne via YouTube Data API v3</div>
+
+    <script>
+        let dernierAuditPourBrief = null;
+        const auditAudiencePane = document.getElementById('auditPaneAudience');
+        if (auditAudiencePane) {
+            ['commentsAuditCard','assignedRepliesCard'].forEach(id => {
+                const card = document.getElementById(id);
+                if (card) auditAudiencePane.appendChild(card);
+            });
+        }
+        const auditAdvicePane = document.getElementById('auditPaneAdvice');
+        const auditLearningCard = document.getElementById('learningAuditCard');
+        if (auditAdvicePane && auditLearningCard) auditAdvicePane.appendChild(auditLearningCard);
+        function afficherErreur(msg) {
+            const el = document.getElementById('error');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+        }
+
+        function formatNumber(n) {
+            n = Number(n || 0);
+            if (n >= 1000000) return (n/1000000).toFixed(1) + 'M';
+            if (n >= 1000) return (n/1000).toFixed(1) + 'k';
+            return n;
+        }
+
+        function duree(sec) {
+            if (!sec) return '?';
+            const m = Math.floor(sec / 60), s = sec % 60;
+            return m + 'm' + (s < 10 ? '0' : '') + s;
+        }
+
+        function afficherStats(container, chaine, patterns) {
+            const stats = [
+                { label: 'Abonnés', value: formatNumber(chaine.abonnes) },
+                { label: 'Vues totales', value: formatNumber(chaine.vues_total) },
+                { label: 'Vidéos', value: chaine.videos_total },
+                { label: 'Vidéos analysées', value: patterns.nb_videos }
+            ];
+            container.innerHTML = stats.map(s => `
+                <div class="stat-item">
+                    <div class="value">${s.value}</div>
+                    <div class="label">${s.label}</div>
+                </div>`).join('');
+        }
+
+        function afficherTopVideos(tbody, videos) {
+            tbody.innerHTML = (videos || []).map((v, i) => `
+                <tr>
+                    <td>${i + 1}</td>
+                    <td><a href="https://youtu.be/${v.id}" target="_blank" style="color:#93c5fd;">${v.titre.substring(0, 60)}</a></td>
+                    <td>${formatNumber(v.vues)}</td>
+                    <td>${formatNumber(v.likes)}</td>
+                    <td>${v.engagement}%</td>
+                    <td>${duree(v.duree_secondes)}</td>
+                </tr>`).join('') || '<tr><td colspan="6" class="mini">Aucune vidéo</td></tr>';
+        }
+
+        function ouvrirOngletAudit(name) {
+            document.querySelectorAll('.audit-tab').forEach(button => button.setAttribute('aria-selected', String(button.getAttribute('aria-controls') === 'auditPane' + name)));
+            document.querySelectorAll('.audit-pane').forEach(pane => pane.hidden = pane.id !== 'auditPane' + name);
+        }
+
+        function ouvrirFormatAudit(name) {
+            document.querySelectorAll('.format-tab').forEach(button => button.setAttribute('aria-selected', String(button.getAttribute('aria-controls') === 'formatPane' + name)));
+            document.querySelectorAll('.format-pane').forEach(pane => pane.hidden = pane.id !== 'formatPane' + name);
+        }
+
+        let auditAnalyticsDisponible = false;
+        let auditExperiencesPourBrief = [];
+        let auditAnalyticsReason = '';
+        function fmtHeures(value) {
+            if (value != null) return Number(value).toLocaleString('fr-FR', {maximumFractionDigits:2}) + ' h';
+            if (auditAnalyticsDisponible) return 'Non renvoyé par YouTube';
+            if (auditAnalyticsReason === 'authorization_required') return 'Autorisation requise';
+            if (auditAnalyticsReason === 'oauth_unavailable') return 'Reconnecter le compte';
+            return 'Indisponible';
+        }
+        function fmtMetric(v, key, value, formatter) {
+            if (value != null) return formatter(value);
+            const state = v?.metric_meta?.[key]?.status;
+            if (state === 'not_returned') return 'Non renvoyé';
+            if (state === 'pending_or_not_in_report') return 'En attente / absent du rapport';
+            if (state === 'no_impressions') return 'Aucune impression mesurée';
+            return auditAnalyticsDisponible ? 'Indisponible' : 'À autoriser';
+        }
+        function fmtPourcent(value) { return value == null ? '—' : Number(value).toLocaleString('fr-FR', {maximumFractionDigits:1}) + ' %'; }
+        function fmtDate(value) {
+            if (!value) return '—';
+            const date = new Date(value);
+            return Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString('fr-FR');
+        }
+
+        async function chargerExperiencesAudit() {
+            const target = document.getElementById('auditExperimentsList');
+            if (!target) return;
+            try {
+                const data = await fetch('/api/audit/experiences').then(r => r.json());
+                if (!data.ok) throw new Error(data.erreur || 'Impossible de lire les expériences.');
+                auditExperiencesPourBrief = data.experiences || [];
+                target.innerHTML = (data.experiences || []).map(item => `<div class="audit-note" style="margin:.5rem 0"><b>${escapeAuditText(item.format)} · ${escapeAuditText(item.status)}</b><div>${escapeAuditText(item.hypothesis)}</div><div class="mini">Modifié : ${escapeAuditText((item.changed||[]).join(', ')||'—')} · Conservé : ${escapeAuditText((item.kept_constant||[]).join(', ')||'—')} · Fenêtre : ${Number(item.evaluation_window_days||7)} j</div><textarea id="auditExpResult_${item.id}" rows="2" placeholder="Résultats observés et limites" style="width:100%;margin-top:.4rem">${escapeAuditText(JSON.stringify(item.results||{}))}</textarea><div style="display:flex;gap:.4rem;margin-top:.4rem"><select id="auditExpState_${item.id}"><option value="planned" ${item.status==='planned'?'selected':''}>Planifiée</option><option value="running" ${item.status==='running'?'selected':''}>En cours</option><option value="evaluating" ${item.status==='evaluating'?'selected':''}>À évaluer</option><option value="completed" ${item.status==='completed'?'selected':''}>Terminée</option><option value="inconclusive" ${item.status==='inconclusive'?'selected':''}>Non concluante</option></select><button class="btn btn-secondary" type="button" onclick="mettreAJourExperienceAudit('${item.id}')">Mettre à jour</button></div></div>`).join('') || '<div class="mini">Aucune expérience enregistrée pour cette chaîne.</div>';
+            } catch (error) { target.textContent = error.message; }
+        }
+
+        async function creerExperienceAudit() {
+            const status = document.getElementById('auditExperimentStatus');
+            try {
+                const split = id => document.getElementById(id).value.split(',').map(x=>x.trim()).filter(Boolean);
+                const body = {hypothesis:document.getElementById('auditExperimentHypothesis').value,format:document.getElementById('auditExperimentFormat').value,changed:split('auditExperimentChanged'),kept_constant:split('auditExperimentKept'),success_metrics:split('auditExperimentMetrics'),evaluation_window_days:Number(document.getElementById('auditExperimentDays').value||7)};
+                const data = await fetch('/api/audit/experiences',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.json());
+                if (!data.ok) throw new Error(data.erreur || 'Échec de l’enregistrement.');
+                status.textContent = 'Expérience enregistrée.';
+                document.getElementById('auditExperimentHypothesis').value = '';
+                await chargerExperiencesAudit();
+            } catch(error) { status.textContent = error.message; }
+        }
+
+        async function mettreAJourExperienceAudit(id) {
+            try {
+                const raw = document.getElementById('auditExpResult_'+id).value.trim();
+                let results = {};
+                if (raw) { results = JSON.parse(raw); if (!results || Array.isArray(results) || typeof results !== 'object') throw new Error('Les résultats doivent être un objet JSON.'); }
+                const status = document.getElementById('auditExpState_'+id).value;
+                const data = await fetch('/api/audit/experiences/'+encodeURIComponent(id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status,results})}).then(r=>r.json());
+                if (!data.ok) throw new Error(data.erreur || 'Échec de mise à jour.');
+                await chargerExperiencesAudit();
+            } catch(error) { window.alert('Expérience : '+error.message); }
+        }
+
+        function renderAuditAnalytics(audit) {
+            const analytics = audit.analytics || {};
+            const status = analytics.status || {};
+            auditAnalyticsDisponible = Boolean(status.available);
+            auditAnalyticsReason = status.reason || '';
+            const formats = analytics.formats || {};
+            const period = analytics.period || status.period || {};
+            const periodText = period.start && period.end ? `${fmtDate(period.start)}–${fmtDate(period.end)}` : 'période choisie';
+            document.querySelectorAll('[data-audit-period-label]').forEach(el => el.textContent = periodText);
+            const allRows = Object.values(formats).flatMap(group => Array.isArray(group?.videos) ? group.videos : []);
+            const noAnalytics = allRows.filter(v => v.metric_meta?.heures_regardees?.status === 'not_returned').length;
+            const noReach = allRows.filter(v => v.metric_meta?.ctr?.status !== 'available').length;
+            const retentionFlags = allRows.filter(v => (v.retention_anomalies||[]).length).length;
+            const dailyMeta=status.daily_data||{}; const reachMeta=status.reach_report||{};
+            document.getElementById('dataQualityAudit').innerHTML = `<b>Qualité et fraîcheur des données</b><div class="mini">Analytics : ${escapeAuditText(periodText)} · ${Number(dailyMeta.days||0)} jours renvoyés${dailyMeta.latest_day?' · dernière date traitée '+fmtDate(dailyMeta.latest_day):''} · récupéré ${fmtDate(dailyMeta.retrieved_at||'')}.<br>CTR/Impressions : ${Number(reachMeta.videos_with_impressions||0)} vidéo(s) avec impressions dans le rapport · dernière date du rapport ${fmtDate(reachMeta.latest_report_day||'')} · ${Number(noReach)} vidéo(s) sans ligne CTR exploitable.<br>${Number(noAnalytics)} vidéo(s) sans ligne Analytics privée · ${Number(retentionFlags)} courbe(s) avec anomalie ou relecture possible. Les absences ne sont pas converties en zéro.</div>`;
+            const map = [
+                ['shorts','auditRowsShort','formatStatsShorts'],
+                ['longue','auditRowsLong','formatStatsLong'],
+                ['live','auditRowsLives','formatStatsLives']
+            ];
+            const makeRows = videos => (videos || []).map(v => `
+                <tr>
+                  <td><a href="https://youtu.be/${encodeURIComponent(v.id)}" target="_blank" rel="noopener" style="color:#93c5fd">${escapeAuditText(v.titre)}</a><div class="mini">${escapeAuditText(v.confiance_format || '')}</div></td>
+                  <td>${fmtDate(v.date_publication)}</td><td>${formatNumber(v.vues)}</td><td>${v.vues_engagees == null ? '—' : formatNumber(v.vues_engagees)}</td>
+                  <td>${v.likes == null ? '—' : formatNumber(v.likes)} / ${v.commentaires == null ? '—' : formatNumber(v.commentaires)}</td><td>${fmtMetric(v,'engagement_analytics_28j',v.engagement_analytics_28j,fmtPourcent)}</td>
+                  <td>${duree(v.duree_secondes)}</td><td>${fmtMetric(v,'heures_regardees',v.heures_regardees,fmtHeures)}</td>
+                  <td>${fmtMetric(v,'duree_moyenne_vue_sec',v.duree_moyenne_vue_sec,x=>duree(Math.round(x)))} (${fmtMetric(v,'pourcentage_moyen_vu',v.pourcentage_moyen_vu,fmtPourcent)})</td><td>${v.vues_par_heure_7j == null ? '—' : Number(v.vues_par_heure_7j).toLocaleString('fr-FR')}</td><td>${v.heures_regardees_par_jour_7j == null ? '—' : fmtHeures(v.heures_regardees_par_jour_7j).replace(' h','')}</td>
+                  <td>${v.ctr == null ? fmtMetric(v,'ctr',null,fmtPourcent) : fmtPourcent(v.ctr) + ' / ' + formatNumber(v.impressions)}</td>
+                  <td>${escapeAuditText(v.diagnostic_hypothese || '—')}</td>
+                </tr>`).join('') || '<tr><td colspan="13" class="mini">Aucune vidéo dans cette période.</td></tr>';
+            for (const [key, tbodyId, statsId] of map) {
+                const group = formats[key] || {videos:[],count:0,vues:0,heures_regardees:0};
+                document.getElementById(tbodyId).innerHTML = makeRows(group.videos);
+                document.getElementById(statsId).innerHTML = [
+                    ['Vidéos',group.count],['Vues cumulées',formatNumber(group.vues)],['Heures regardées',fmtHeures(group.heures_regardees)]
+                ].map(([label,value])=>`<div class="stat-item"><div class="value">${value}</div><div class="label">${label}</div></div>`).join('');
+            }
+
+            const access = document.getElementById('analyticsAccess');
+            const canAuthorize = ['authorization_required','oauth_unavailable'].includes(status.reason);
+            access.innerHTML = `${escapeAuditText(status.message || 'Les métriques privées ne sont pas disponibles.')}` +
+                (canAuthorize ? ` <button class="btn btn-primary" style="margin-left:.5rem" onclick="reconnecterAnalytics()">Autoriser YouTube Analytics</button><div class="mini" style="margin-top:.5rem">Cette autorisation s’applique au compte YouTube actif. Vérifie que c’est bien la chaîne que tu veux auditer, puis accepte l’accès aux statistiques sur la page Google.</div>` : '') +
+                (status.reach_message ? `<div class="mini" style="margin-top:.5rem">${escapeAuditText(status.reach_message)}</div>` : '');
+            const retentionVideos = map.flatMap(([key]) => (formats[key]?.videos || []).filter(v => v.retention_curve?.length));
+            document.getElementById('retentionCharts').innerHTML = retentionVideos.map(v => {
+                const points = v.retention_curve || [];
+                const duration = Number(v.duree_secondes || 0);
+                const coords = points.map(p => `${Math.max(0,Math.min(1,Number(p.fraction)||0))*300},${105-(Math.min(1.5,p.watch_ratio||0)/1.5)*90}`).join(' ');
+                const samples = [30,60,180,300].map(sec => {const meta=v.retention_point_meta?.[String(sec)]||{};const sampled=meta.sampled_seconds==null?'':` (segment ~${duree(Math.round(meta.sampled_seconds))})`;return `${sec < 60 ? sec+'s' : (sec/60)+' min'} : ${fmtPourcent(v.retention_points?.[String(sec)])}${sampled}`}).join(' · ');
+                const drops = points.slice(1).map((point,index)=>({point,delta:point.watch_ratio-points[index].watch_ratio})).filter(item=>item.delta<=-.10).sort((a,b)=>a.delta-b.delta).slice(0,3);
+                const moments = points.filter(point=>point.relative!=null&&point.relative>=.6).sort((a,b)=>b.relative-a.relative).slice(0,3);
+                const timeAt = point => duree(Math.round((point.fraction||0)*duration));
+                const dropText = drops.length ? drops.map(item=>`${timeAt(item.point)} (${fmtPourcent(item.delta*100)})`).join(' · ') : 'Aucune baisse segmentaire ≥ 10 points détectée.';
+                const momentsText = moments.length ? moments.map(point=>`${timeAt(point)} (performance relative supérieure à la médiane de vidéos comparables)`).join(' · ') : 'Aucun passage supérieur à la médiane relative repéré ou donnée relative indisponible.';
+                return `<div class="retention-card"><strong>${escapeAuditText(v.titre)}</strong><div class="mini">${escapeAuditText(v.format || '')} · ${formatNumber(v.vues)} vues · ${escapeAuditText(v.retention_note || '')}</div><svg viewBox="0 0 300 120" role="img" aria-label="Ratio de lectures par segment de la vidéo"><path d="M0 105 H300 M0 51 H300 M0 15 H300" stroke="#334155"/><polyline points="${coords}" fill="none" stroke="#60a5fa" stroke-width="3"/></svg><div class="mini"><b>Ratio de lectures par segment :</b> ${samples}</div><div class="mini" style="margin-top:.45rem"><b>Baisse du ratio (pas un décompte des départs) :</b> ${escapeAuditText(dropText)}<br><b>Segments relativement mieux suivis :</b> ${escapeAuditText(momentsText)}</div></div>`;
+            }).join('') || '<div class="mini">Courbes indisponibles : autorise Analytics et relance l’audit. Shorts et lives peuvent aussi fournir des courbes incomplètes.</div>';
+            const scripts = analytics.script_analysis || {};
+            document.getElementById('scriptAuditSummary').innerHTML = (scripts.scripts || []).map(item => {
+                const a=item.analysis||{}; const similar=(item.similar_scripts||[]).filter(x=>x.jaccard_8_word_shingles>=20).map(x=>`${escapeAuditText(x.title)} (${x.jaccard_8_word_shingles} %)`);
+                return `<div class="audit-note" style="margin:.5rem 0"><b>${escapeAuditText(item.title||item.video_id)}</b> · ${escapeAuditText(item.format||'')}<div class="mini">${a.word_count||0} mots · ${a.paragraph_count||0} paragraphes · narration estimée ${a.estimated_narration_minutes_150wpm||0} min (150 mots/min) · première formule de prière après ${a.intro_words_to_first_prayer==null?'non repérée':a.intro_words_to_first_prayer+' mots'} · références bibliques : ${escapeAuditText((a.bible_references||[]).join(', ')||'aucune détectée')} · thèmes concrets : ${escapeAuditText((a.daily_situations_terms||[]).join(', ')||'aucun terme détecté')}</div><div class="mini">Expressions de 8 mots répétées : ${escapeAuditText((a.repeated_8_word_phrases||[]).join(' · ')||'aucune repérée')}<br>Scripts similaires : ${similar.join(' · ')||'aucun signal ≥ 20 % dans les scripts liés'}<br>Durée réelle : ${item.actual_video_duration_seconds?duree(item.actual_video_duration_seconds):'métadonnée séparée'} · Correspondance à la rétention : horodatage indisponible sans transcription horodatée.</div></div>`;
+            }).join('') || `<div class="mini">Aucun script local rattaché par identifiant vidéo pour ce compte. ${escapeAuditText(scripts.reason||'Les projets doivent avoir leur fichier upload et un script accessible.')}</div>`;
+
+            const age = analytics.comparison_age || {};
+            document.getElementById('ageComparison').innerHTML = map.map(([formatKey])=>{
+                const windows=age[formatKey]||{};
+                return `<details class="card" style="padding:1rem"><summary>${formatKey==='shorts'?'Shorts':formatKey==='longue'?'Vidéos longues':'Lives'}</summary><div class="table-scroll" style="margin-top:.6rem"><table><thead><tr><th>Fenêtre après publication</th><th>Vidéos arrivées à cet âge</th><th>Vues moyennes</th><th>Heures moyennes</th></tr></thead><tbody>${[1,2,7,28].map(days=>{const row=windows[String(days)]||{};const count=(row.videos||[]).length;return `<tr><td>${days===1?'24 h':days===2?'48 h':days+' jours'}</td><td>${count}</td><td>${row.moyenne_vues==null?(count?'Données non renvoyées':'Pas d’échantillon') : formatNumber(row.moyenne_vues)}</td><td>${row.moyenne_heures==null?(count?'Données non renvoyées':'Pas d’échantillon arrivé à cet âge') : fmtHeures(row.moyenne_heures)}</td></tr>`}).join('')}</tbody></table></div></details>`;
+            }).join('');
+
+            // Les anciens audits et les réponses sans autorisation Analytics
+            // peuvent encore contenir {} ici. Ne jamais appeler .slice() sans
+            // avoir confirmé le type du payload reçu.
+            const daily = (Array.isArray(analytics.channel_progress) ? analytics.channel_progress : [])
+                .filter(row => row && typeof row === 'object')
+                .slice().sort((a,b)=>String(a.date || '').localeCompare(String(b.date || '')));
+            const latest = daily.length ? new Date(String(daily[daily.length-1].date) + 'T00:00:00Z') : null;
+            const cutoff = latest ? new Date(latest.getTime() - 6*86400000) : null;
+            const lastDays = cutoff ? daily.filter(row => new Date(String(row.date) + 'T00:00:00Z') >= cutoff) : [];
+            const views7 = lastDays.reduce((sum,row)=>sum+Number(row.views||0),0);
+            const hours7 = lastDays.reduce((sum,row)=>sum+Number(row.estimatedMinutesWatched||0),0)/60;
+            const subs7 = lastDays.reduce((sum,row)=>sum+Number(row.subscribersGained||0),0);
+            document.getElementById('channelProgress28d').innerHTML = status.available && daily.length
+                ? `<div class="stat-grid"><div class="stat-item"><div class="value">${formatNumber(views7)}</div><div class="label">Vues sur les 7 jours calendaires traités les plus récents</div></div><div class="stat-item"><div class="value">${fmtHeures(hours7)}</div><div class="label">Temps regardé · mêmes dates</div></div><div class="stat-item"><div class="value">${formatNumber(subs7)}</div><div class="label">Abonnés gagnés · mêmes dates</div></div></div><div class="mini">Données quotidiennes reçues : ${daily.length} jours, jusqu’au ${fmtDate(daily[daily.length-1].date)}. YouTube peut ne pas encore avoir traité les jours les plus récents.</div>`
+                : status.available ? '<div class="mini">YouTube n’a encore renvoyé aucune journée Analytics pour cette période; aucune valeur zéro n’est affichée.</div>'
+                : '<div class="mini">La progression privée sur 7/28 jours apparaîtra après autorisation de YouTube Analytics.</div>';
+            if (status.available && daily.length) {
+                const spark = values => {
+                    const max = Math.max(1, ...values.map(Number));
+                    return values.map((value,index)=>`${index/Math.max(1,values.length-1)*300},${94-(Number(value)/max)*78}`).join(' ');
+                };
+                document.getElementById('channelProgressChart').innerHTML = `<div class="retention-grid" style="margin-top:.7rem"><div class="retention-card"><b>Vues par jour · 28 jours</b><svg viewBox="0 0 300 105"><path d="M0 95 H300" stroke="#334155"/><polyline points="${spark(daily.map(row=>row.views||0))}" fill="none" stroke="#60a5fa" stroke-width="3"/></svg><span class="mini">${fmtDate(daily[0].date)} — ${fmtDate(daily[daily.length-1].date)}</span></div><div class="retention-card"><b>Heures regardées par jour · 28 jours</b><svg viewBox="0 0 300 105"><path d="M0 95 H300" stroke="#334155"/><polyline points="${spark(daily.map(row=>Number(row.estimatedMinutesWatched||0)/60))}" fill="none" stroke="#34d399" stroke-width="3"/></svg><span class="mini">${fmtDate(daily[0].date)} — ${fmtDate(daily[daily.length-1].date)}</span></div></div>`;
+            } else {
+                document.getElementById('channelProgressChart').innerHTML = '';
+            }
+
+            document.getElementById('topByFormat').innerHTML = map.map(([key,,]) => {
+                const group = formats[key] || {};
+                const best = group.meilleures_vues || [];
+                return `<div style="margin:.7rem 0"><strong>${escapeAuditText(group.label || key)}</strong> <span class="mini">(${group.count || 0} vidéos)</span>${best.slice(0,3).map(v=>`<div class="mini" style="padding:.25rem 0"><a href="https://youtu.be/${encodeURIComponent(v.id)}" target="_blank" rel="noopener" style="color:#93c5fd">${escapeAuditText(v.titre)}</a> — ${formatNumber(v.vues)} vues${v.heures_regardees==null?'':' · '+fmtHeures(v.heures_regardees)} · publiée le ${fmtDate(v.date_publication)}</div>`).join('') || '<div class="mini">Pas encore de vidéo classée.</div>'}</div>`;
+            }).join('');
+
+            const history = audit.top_historique || [];
+            document.getElementById('topHistoricalByFormat').innerHTML = map.map(([key])=>{
+                const label=(formats[key]||{}).label||key;
+                const best=history.filter(v=>v.format===key).sort((a,b)=>(b.vues||0)-(a.vues||0)).slice(0,3);
+                return `<div style="margin:.7rem 0"><strong>${escapeAuditText(label)}</strong>${best.map(v=>`<div class="mini" style="padding:.25rem 0"><a href="https://youtu.be/${encodeURIComponent(v.id)}" target="_blank" rel="noopener" style="color:#93c5fd">${escapeAuditText(v.titre)}</a> — ${formatNumber(v.vues)} vues · ${duree(v.duree_secondes)}</div>`).join('')||'<div class="mini">Aucune vidéo repère dans ce format.</div>'}</div>`;
+            }).join('');
+
+            const patterns = audit.patterns_par_format || {};
+            document.getElementById('patternsByFormat').innerHTML = map.map(([key,,])=>{
+                const p=patterns[key]||{};
+                const motifs=(p.motifs_gagnants||[]).map(m=>`<span class="tag">${escapeAuditText(m.mot)}</span>`).join(' ');
+                return `<div class="mini" style="padding:.45rem 0"><strong>${key==='shorts'?'Shorts':key==='longue'?'Vidéos longues':'Lives'} :</strong> ${p.nb_videos||0} vidéo(s) · moyenne ${formatNumber(p.vues_moyennes)} vues · engagement ${fmtPourcent(p.engagement_moyen)}${p.duree_top?` · durée observée dans les vidéos du tiers supérieur : ${Number(p.duree_top).toFixed(1)} min`:''}<div style="margin-top:.25rem">Mots de titres associés au tiers supérieur : ${motifs||'<span class="mini">données insuffisantes</span>'}</div></div>`;
+            }).join('');
+        }
+
+        async function reconnecterAnalytics() {
+            const access = document.getElementById('analyticsAccess');
+            try {
+                access.textContent = 'Préparation de l’autorisation Google…';
+                const list = await fetch('/api/youtube/accounts').then(r=>r.json());
+                if (!list.ok || !list.active_account_id) throw new Error('Aucun compte YouTube actif.');
+                const started = await fetch('/api/youtube/oauth/start/' + encodeURIComponent(list.active_account_id), {method:'POST'}).then(r=>r.json());
+                if (!started.ok) throw new Error(started.erreur || 'Impossible de démarrer Google OAuth.');
+                access.textContent = started.message + ' Après autorisation, relance l’audit.';
+            } catch(error) { access.textContent = error.message; }
+        }
+
+        function creerBriefAuditTexte() {
+            const data = dernierAuditPourBrief || {};
+            const audit = data.audit || {};
+            const analytics = audit.analytics || {};
+            const formats = analytics.formats || {};
+            const channel = data.ma_chaine || audit.chaine || {};
+            const labels = {shorts:'Shorts', longue:'Vidéos longues', live:'Lives'};
+            const lines = [
+                'Aide-moi à planifier les prochaines vidéos de ma chaîne à partir des données ci-dessous.',
+                'Analyse chaque format séparément (Shorts, vidéos longues, lives). Ne mélange pas leurs moyennes.',
+                'N’invente aucune statistique et ne présente pas une corrélation comme une cause. Si une donnée manque ou si l’échantillon est faible, indique-le.',
+                'Cherche des pistes concrètes pour améliorer le sujet, le titre/la miniature, l’ouverture et la structure. Propose des expériences comparables et différentes des recommandations déjà testées.',
+                'Pour les scripts proposés, reste naturel, précis et adapté à l’identité de la chaîne; évite de recopier les titres ou formulations existants.',
+                '',
+                `Chaîne : ${channel.titre || channel.title || 'non précisée'}`,
+                `Abonnés : ${channel.abonnes ?? 'indisponible'} · vues cumulées : ${channel.vues_total ?? 'indisponible'} · vidéos analysées : ${(audit.videos || []).length || audit.patterns?.nb_videos || 'indisponible'}`,
+                `Audit effectué : ${fmtDate(data.date_analyse || audit.date_analyse || '')}`,
+                `Période Analytics : ${analytics.period?.start || 'inconnue'} à ${analytics.period?.end || 'inconnue'}; grain quotidien.`,
+                `Accès aux statistiques privées : ${analytics.status?.available ? 'autorisé' : 'non disponible'}${analytics.status?.message ? ' — ' + analytics.status.message : ''}`,
+                'Les vues publiques listées restent cumulées depuis la publication. Une valeur nulle signifie indisponible/non renvoyée; elle ne vaut pas zéro.'
+            ];
+            const auditStatus=analytics.status||{};
+            lines.push('', '## Qualité des données et limites',
+                `État Analytics : ${auditStatus.available?'disponible':'indisponible'}${auditStatus.message?' — '+auditStatus.message:''}`,
+                `Rapport impressions/CTR : ${auditStatus.reach_report?.reports_seen??'inconnu'} rapport(s) vus · dernière date de rapport ${auditStatus.reach_report?.latest_report_day||'indisponible'} · lignes avec impressions ${auditStatus.reach_report?.videos_with_impressions??'inconnu'}.`,
+                `Données quotidiennes : ${auditStatus.daily_data?.rows??'inconnu'} ligne(s) · dernière date traitée ${auditStatus.daily_data?.latest_day||'indisponible'} · ${auditStatus.daily_data?.message||'aucune erreur signalée'}.`,
+                'Les dates 24 h/48 h utilisent des jours Analytics traités, pas une fenêtre exacte à l’heure. Une absence de ligne ne prouve pas une valeur nulle.'
+            );
+            const ageCompare=analytics.comparison_age||{};
+            lines.push('', '## Comparaison à âge égal');
+            for (const key of ['shorts','longue','live']) {
+                const windows=ageCompare[key]||{};
+                const rendered=Object.entries(windows).map(([days,item])=>`${days} j: ${item.videos?.length||0} vidéo(s) · moyenne ${item.moyenne_vues==null?'indisponible':formatNumber(item.moyenne_vues)+' vues'} · ${item.moyenne_heures==null?'heures indisponibles':fmtHeures(item.moyenne_heures)}`).join(' ; ');
+                lines.push(`- ${labels[key]} : ${rendered||'aucune fenêtre avec données.'}`);
+            }
+            lines.push('', '## Anomalies et vérifications');
+            const anomalies=(audit.videos||[]).flatMap(v=>(v.retention_anomalies||[]).map(a=>`${v.titre||v.id}: ${a}`));
+            lines.push(anomalies.length?anomalies.slice(0,20).map(a=>'- '+a).join('\n'):'Aucune anomalie de rétention détectée dans les courbes renvoyées.');
+            for (const key of ['shorts','longue','live']) {
+                const group = formats[key] || {};
+                lines.push('', `## ${labels[key]} — ${group.count || 0} vidéo(s), ${formatNumber(group.vues || 0)} vues cumulées, ${fmtHeures(group.heures_regardees)}`);
+                const videos = Array.isArray(group.videos) ? group.videos : [];
+                const selected = videos.slice().sort((a,b)=>String(b.date_publication||'').localeCompare(String(a.date_publication||''))).slice(0,10);
+                if (!selected.length) {
+                    lines.push('Aucune vidéo listée pour ce format dans cet audit.');
+                    continue;
+                }
+                for (const v of selected) {
+                    const retention = v.retention_points && Object.entries(v.retention_points)
+                        .filter(([,value])=>value != null)
+                        .map(([sec,value])=>`${Number(sec)>=60?Number(sec)/60+' min':sec+' s'}: ${value}%`).join(', ');
+                    lines.push(`- ${v.titre || 'Sans titre'} | publiée ${fmtDate(v.date_publication)} | durée ${duree(v.duree_secondes)} | vues cumulées ${v.vues ?? '—'} | heures vues période ${fmtHeures(v.heures_regardees)} | moyenne regardée ${v.duree_moyenne_vue_sec == null ? '—' : duree(Math.round(v.duree_moyenne_vue_sec)) + ' (' + fmtPourcent(v.pourcentage_moyen_vu) + ')'} | CTR / impressions période ${v.ctr == null ? 'indisponible' : fmtPourcent(v.ctr) + ' / ' + formatNumber(v.impressions)}${retention ? ' | ratio de lecture par segment aux points disponibles: ' + retention : ' | courbe de fidélisation: indisponible'}${v.diagnostic_hypothese ? ' | piste non causale: ' + v.diagnostic_hypothese : ''}`);
+                }
+            }
+            lines.push('', '## Expériences déjà enregistrées');
+            if (!auditExperiencesPourBrief.length) lines.push('Aucune expérience enregistrée.');
+            else auditExperiencesPourBrief.slice(-15).forEach(e=>lines.push(`- ${e.format} · ${e.status} · ${e.hypothesis} · modifié : ${(e.changed||[]).join(', ')||'non précisé'} · conservé : ${(e.kept_constant||[]).join(', ')||'non précisé'} · fenêtre ${e.evaluation_window_days||7} j · résultats : ${JSON.stringify(e.results||{})} · limites : ${(e.limitations||[]).join('; ')||'à renseigner'}`));
+            const scripts=analytics.script_analysis?.scripts||[];
+            lines.push('', '## Scripts locaux associés (liaison par ID YouTube)');
+            if (!scripts.length) lines.push('Aucun script local lié dans cet audit.');
+            else scripts.slice(0,12).forEach(s=>lines.push(`- ${s.title||s.video_id} · ${s.format} · ${s.analysis?.word_count||0} mots · première prière après ${s.analysis?.intro_words_to_first_prayer==null?'non repérée':s.analysis.intro_words_to_first_prayer+' mots'} · correspondance horodatée/rétention indisponible sans transcription timecodée.`));
+            lines.push('', 'À partir de ces éléments, donne : (1) les constats vérifiables séparés des hypothèses, (2) les données manquantes et leur effet sur les conclusions, (3) trois tests prioritaires avec une hypothèse, les variables à changer/conserver et une mesure de succès, puis (4) des idées de prochaines vidéos adaptées à chaque format. Compare les performances à âge égal quand les données existent. N’attribue jamais une cause certaine à une variation de CTR/rétention sans preuve. Ne recommande pas de supprimer une vidéo sur la seule base de ses vues.');
+            return lines.join('\n');
+        }
+
+        async function copierBriefAuditJSON() {
+            const status=document.getElementById('copyAuditBriefStatus');
+            if (!dernierAuditPourBrief) { status.textContent='Lance d’abord un audit de ta chaîne.'; return; }
+            const audit=dernierAuditPourBrief.audit||{}; const analytics=audit.analytics||{};
+            const report={schema_version:1,channel:dernierAuditPourBrief.ma_chaine||audit.chaine||{},generated_at:dernierAuditPourBrief.date_analyse||null,period:analytics.period||null,format_sections:analytics.formats||{},retention_and_equal_age:analytics.comparison_age||{},scripts:analytics.script_analysis||{},observed_facts:{format_patterns:audit.patterns_par_format||{},videos:(audit.videos||[]).map(v=>({id:v.id,title:v.titre,published_at:v.date_publication,duration_seconds:v.duree_secondes,format:v.format,public_lifetime_views:v.vues,private_metrics:{views:v.vues_analytics_periode,watch_hours:v.heures_regardees,avg_view_duration_seconds:v.duree_moyenne_vue_sec,avg_viewed_percent:v.pourcentage_moyen_vu,impressions:v.impressions,thumbnail_ctr_percent:v.ctr},metric_metadata:v.metric_meta,retention_points:v.retention_points,retention_point_metadata:v.retention_point_meta,diagnostic_levels:v.diagnostic_levels}))},hypotheses:audit.recommandations||[],experiments:[],missing_data:{analytics_status:analytics.status||{},notes:['Les vues publiques sont cumulées depuis publication, sauf période explicitement donnée.','CTR/impressions viennent du rapport Reporting API et peuvent être en attente.','Courbe = ratio de lectures par segment, pas courbe des spectateurs encore présents.']}};
+            try { const exp=await fetch('/api/audit/experiences').then(r=>r.json()); if(exp.ok) report.experiments=exp.experiences||[]; } catch(_) {}
+            try { await navigator.clipboard.writeText(JSON.stringify(report,null,2)); status.textContent='Rapport JSON copié.'; }
+            catch(error) { status.textContent='Copie JSON impossible dans ce navigateur.'; }
+        }
+
+        async function copierBriefAudit() {
+            const status = document.getElementById('copyAuditBriefStatus');
+            if (!dernierAuditPourBrief) { status.textContent = 'Lance d’abord un audit de ta chaîne.'; return; }
+            const text = creerBriefAuditTexte();
+            try {
+                await navigator.clipboard.writeText(text);
+                status.textContent = 'Brief copié. Tu peux le coller dans ton IA.';
+            } catch (error) {
+                const area = document.createElement('textarea');
+                area.value = text; area.style.position = 'fixed'; area.style.opacity = '0';
+                document.body.appendChild(area); area.select();
+                const copied = document.execCommand('copy'); area.remove();
+                status.textContent = copied ? 'Brief copié. Tu peux le coller dans ton IA.' : 'Copie impossible dans ce navigateur.';
+            }
+        }
+
+        function afficherPlanRythmeParFormat(plans) {
+            const root = document.getElementById('planRythmeByFormat');
+            const labels = {shorts:'Shorts',longue:'Vidéos longues',live:'Lives'};
+            root.innerHTML = ['shorts','longue','live'].map(key=>{
+                const plan=(plans||{})[key];
+                if (!plan) return `<details class="card" style="padding:1rem"><summary>${labels[key]}</summary><div class="mini" style="margin-top:.6rem">Pas assez de vidéos pour proposer un rythme propre à ce format.</div></details>`;
+                const top=(plan.a_reproduire||[]).slice(0,3).map(v=>`<div class="mini">${escapeAuditText(v.titre)} — ${formatNumber(v.vues)} vues${v.duree_min?` · ${v.duree_min} min`:''}</div>`).join('')||'<div class="mini">Aucune vidéo repère suffisante.</div>';
+                const schedule=(plan.programme_hebdo||[]).map(v=>`<span class="tag">${escapeAuditText(v.jour)} · ${escapeAuditText(v.type)}${v.duree_cible_min?` · ${v.duree_cible_min} min`:''}</span>`).join(' ');
+                return `<details class="card" style="padding:1rem"><summary>${labels[key]} · ${plan.cadence_actuelle_jours?`publication moyenne tous les ${plan.cadence_actuelle_jours} jours`:'cadence non mesurée'}</summary><div style="margin-top:.6rem"><b class="mini">Vidéos repères</b>${top}<div style="margin-top:.6rem"><b class="mini">Rythme suggéré</b><div>${schedule||'<span class="mini">Aucun rythme estimé.</span>'}</div></div></div></details>`;
+            }).join('');
+        }
+
+        function afficherMotifs(container, motifs) {
+            if (!motifs || !motifs.length) {
+                container.innerHTML = '<span class="mini">Pas encore de motifs distinctifs (faut plus de vidéos).</span>';
+                return;
+            }
+            container.innerHTML = motifs.map(m => `
+                <div class="motif">
+                    <span class="mot">${m.mot}</span>
+                    <span class="freq"> · top:${m.frequence_top} bas:${m.frequence_bas}</span>
+                </div>`).join('');
+        }
+
+        let auditActionChannel = '';
+        function actionButtons(item) {
+            if (!item.action_id || !auditActionChannel) return '';
+            return `<div><button type="button" onclick="marquerActionAudit('${item.action_id}','fait',this)">Fait</button> <button type="button" onclick="marquerActionAudit('${item.action_id}','teste',this)">Déjà testé</button> <button type="button" onclick="marquerActionAudit('${item.action_id}','ecarte',this)">Écarter</button></div>`;
+        }
+        async function marquerActionAudit(id, etat, button) {
+            button.disabled = true;
+            try {
+                const r = await fetch('/api/audit/action', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({channel_id:auditActionChannel,action_id:id,etat})});
+                const d = await r.json();
+                if (!r.ok || !d.ok) throw new Error(d.erreur || 'Enregistrement impossible');
+                button.closest('.reco-item').innerHTML = '<div class="mini">État enregistré : '+escapeAuditText(etat)+'. Pris en compte au prochain audit.</div>';
+            } catch(e) { alert(e.message); button.disabled=false; }
+        }
+        function afficherMemoireAudit(data) {
+            auditActionChannel = data?.channel_id || '';
+            let el = document.getElementById('memoireAudit');
+            if (!el) { el=document.createElement('div'); el.id='memoireAudit'; document.getElementById('suiviActionsAudit').after(el); }
+            if (!data) { el.innerHTML=''; return; }
+            el.innerHTML='<details><summary>Tâches traitées et idées déjà testées ('+(data.actions || []).length+')</summary><p>'+escapeAuditText(data.resume)+'</p>'+(data.actions || []).map(a=>`<div class="reco-item"><div><b>${escapeAuditText(a.titre)}</b><p>${escapeAuditText(a.etat)} — ${escapeAuditText(a.detail)}</p>${(a.preuve || []).map(id=>`<a href="https://www.youtube.com/watch?v=${encodeURIComponent(id)}" target="_blank" rel="noopener">Publication à vérifier</a>`).join(' ')} ${a.etat==='a_confirmer'?actionButtons(a):''}<button type="button" onclick="marquerActionAudit('${a.action_id}','a_faire',this)">Remettre à faire</button></div></div>`).join('')+'</details>';
+        }
+        function afficherRecos(container, recos) {
+            if (!recos || !recos.length) {
+                container.innerHTML = '<span class="mini">Aucune recommandation.</span>';
+                return;
+            }
+            container.innerHTML = recos.map(r => `
+                <div class="reco-item">
+                    <span class="badge badge-${r.priorite === 'haute' ? 'haute' : 'moyenne'}">${r.priorite === 'haute' ? 'HAUTE' : 'MOYENNE'}</span>
+                    <div>
+                        <div class="reco-title">${escapeAuditText(r.titre)}</div>
+                        <div class="reco-detail">${escapeAuditText(r.detail)}</div>
+                        ${actionButtons(r)}
+                    </div>
+                </div>`).join('');
+        }
+
+        function afficherIdees(container, idees) {
+            if (!idees || !idees.length) {
+                container.innerHTML = '<span class="mini">Aucune idée.</span>';
+                return;
+            }
+            container.innerHTML = idees.map(i => `
+                <div class="reco-item">
+                    <span class="badge badge-info">SOURCE: ${escapeAuditText(i.source)}</span>
+                    <div>
+                        <div class="reco-detail">${escapeAuditText(i.idee)}</div>
+                        ${actionButtons(i)}
+                    </div>
+                </div>`).join('');
+        }
+
+        function escapeAuditText(value) {
+            const node = document.createElement('span');
+            node.textContent = String(value || '');
+            return node.innerHTML;
+        }
+
+        function afficherDiagnosticContenu(data) {
+            const diag = data || {};
+            const render = (id, values, formatter, empty) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.innerHTML = values && values.length ? values.map(formatter).join('') : `<span class="mini">${empty}</span>`;
+            };
+            const videoTitle = v => v.id ? `<a class="reco-title" href="https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}" target="_blank" rel="noopener">${escapeAuditText(v.titre)}</a>` : `<div class="reco-title">${escapeAuditText(v.titre)}</div>`;
+            render('contenusAReproduire', diag.a_reproduire, v => `<div class="reco-item"><span class="badge badge-info">${formatNumber(v.vues)} vues</span><div>${videoTitle(v)}<div class="reco-detail">${escapeAuditText(v.raison)}</div></div></div>`, 'Aucune vidéo ne correspond à cette période.');
+            render('contenusARevoir', diag.a_revoir, v => `<div class="reco-item"><span class="badge badge-moyenne">À EXAMINER</span><div>${videoTitle(v)}<div class="reco-detail">${escapeAuditText(v.raison)}<br>${escapeAuditText(v.action)}</div></div></div>`, 'Aucun format ancien clairement sous-performant à signaler.');
+            render('signauxYoutube', diag.signaux_youtube, v => `<div class="reco-item"><span class="badge badge-info">${formatNumber(v.vues)} vues</span><div>${videoTitle(v)}<div class="reco-detail">${escapeAuditText(v.raison)} (${v.vues_par_jour} vues/jour observées)</div></div></div>`, 'Aucun signal récent suffisant.');
+            render('attentesAudience', diag.attentes_audience, v => `<div class="reco-item"><span class="badge badge-info">${v.type === 'besoin' ? escapeAuditText(v.theme) : 'demande'}</span><div><div class="reco-detail">${escapeAuditText(v.detail)}${v.auteur ? ` — ${escapeAuditText(v.auteur)}` : ''}</div></div></div>`, 'Analyse les commentaires pour connaître les besoins de l’audience.');
+        }
+
+        function afficherDiagnosticsParFormat(items) {
+            const root = document.getElementById('diagnosticParFormat');
+            const labels = {shorts:'Shorts',longue:'Vidéos longues',live:'Lives'};
+            root.innerHTML = ['shorts','longue','live'].map(key => {
+                const diag = (items || {})[key] || {};
+                const title = v => v.id ? `<a class="reco-title" href="https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}" target="_blank" rel="noopener">${escapeAuditText(v.titre)}</a>` : `<strong>${escapeAuditText(v.titre)}</strong>`;
+                const render = (rows, cls, label, detail) => (rows || []).length
+                    ? rows.map(v => `<div class="reco-item"><span class="badge ${cls}">${label(v)}</span><div>${title(v)}<div class="reco-detail">${detail(v)}</div></div></div>`).join('')
+                    : '<div class="mini">Pas assez de signaux dans cette catégorie.</div>';
+                return `<details class="card" style="padding:1rem"><summary style="cursor:pointer;font-weight:600">${labels[key]} · ${((diag.a_reproduire||[]).length+(diag.a_revoir||[]).length+(diag.signaux_youtube||[]).length)} signaux</summary><h4 style="margin-top:.8rem">✅ À reproduire</h4>${render(diag.a_reproduire,'badge-info',v=>formatNumber(v.vues)+' vues',v=>escapeAuditText(v.raison))}<h4 style="margin-top:.8rem">⚠️ À examiner</h4>${render(diag.a_revoir,'badge-moyenne',()=> 'À EXAMINER',v=>escapeAuditText(v.raison)+' · '+escapeAuditText(v.action))}<h4 style="margin-top:.8rem">📡 Distribution récente</h4>${render(diag.signaux_youtube,'badge-info',v=>formatNumber(v.vues)+' vues',v=>escapeAuditText(v.raison)+' · '+escapeAuditText(v.vues_par_jour)+' vues/jour')}</details>`;
+            }).join('');
+            const audience = (items && items.shorts && items.shorts.attentes_audience) || (items && items.longue && items.longue.attentes_audience) || [];
+            const el = document.getElementById('attentesAudience');
+            el.innerHTML = audience.length ? audience.map(v=>`<div class="reco-item"><span class="badge badge-info">${v.type==='besoin'?escapeAuditText(v.theme):'demande'}</span><div class="reco-detail">${escapeAuditText(v.detail)}${v.auteur?' — '+escapeAuditText(v.auteur):''}</div></div>`).join('') : '<span class="mini">Les demandes seront résumées ici après analyse des commentaires.</span>';
+        }
+
+        function afficherSuiviActions(data) {
+            const el = document.getElementById('suiviActionsAudit');
+            if (!el) return;
+            if (!data) { el.innerHTML = '<div class="mini">Le suivi apparaîtra après un deuxième audit.</div>'; return; }
+            const states = {ameliore:'✓ progrès mesuré', verifie:'✓ vérifié', a_revoir:'⚠ à ajuster', attendre:'◷ continuer / attendre'};
+            const actions = (data.actions || []).map(a => `<div class="reco-item"><span class="badge badge-info">${states[a.etat] || 'suivi'}</span><div><div class="reco-title">${escapeAuditText(a.titre)}</div><div class="reco-detail">${escapeAuditText(a.detail)}</div></div></div>`).join('');
+            el.innerHTML = `<div style="padding:.7rem;border-left:3px solid #34d399;background:#10243a"><b>🔄 Suivi des conseils précédents</b><div class="mini" style="margin:.25rem 0 .5rem">${escapeAuditText(data.resume || '')}</div>${actions}</div>`;
+        }
+
+        function afficherPredictions(container, pred) {
+            if (!pred) {
+                container.innerHTML = '<span class="mini">Pas encore assez de données pour des prédictions.</span>';
+                return;
+            }
+            const c = pred.croissance || {};
+            if (!(pred.projections||[]).length) {
+                container.innerHTML = `<div class="audit-note">Projection masquée : ${escapeAuditText(c.observation?.reason || pred.hypotheses_scenarios || 'données quotidiennes insuffisantes')}. Les anciens taux estimés par conversion fixe ne sont plus utilisés.</div>`;
+                return;
+            }
+            const confCls = pred.confiance === 'bonne' ? 'badge-ok' : (pred.confiance === 'moyenne' ? 'badge-moyenne' : 'badge-warn');
+            const rows = (pred.projections || []).map(p => `
+                <tr>
+                    <td>${p.horizon}</td>
+                    <td>${p.abonnes_predits==null?'—':formatNumber(p.abonnes_predits)} <span class="mini">(${p.abonnes_gagnes==null?'gain indisponible':'+'+formatNumber(p.abonnes_gagnes)})</span></td>
+                    <td>${formatNumber(p.vues_predites)} <span class="mini">(+${formatNumber(p.vues_gagnees)})</span></td>
+                    <td>${p.videos_predites}</td>
+                </tr>`).join('');
+            const jalons = (pred.jalons || []).map(j =>
+                `<span class="tag">🎯 ${formatNumber(j.palier)} abonnés ≈ ${j.mois} mois</span>`).join('');
+            const scenarioRows = (pred.scenarios || []).flatMap(s => (s.projections || []).map(p =>
+                `<tr><td>${escapeAuditText(s.nom)}</td><td>${escapeAuditText(s.hypothese)}</td><td>${escapeAuditText(p.horizon)}</td><td>${p.abonnes_predits==null?'—':formatNumber(p.abonnes_predits)}</td><td>${formatNumber(p.vues_predites)}</td></tr>`)).join('');
+            container.innerHTML = `
+                <div class="stat-grid" style="margin-bottom:0.8rem;">
+                    <div class="stat-item"><div class="value">${c.vues_par_jour==null?'—':c.vues_par_jour}</div><div class="label">Vues / jour · données observées</div></div>
+                    <div class="stat-item"><div class="value">${c.abonnes_par_jour==null?'—':c.abonnes_par_jour}</div><div class="label">Abonnés / jour · données observées</div></div>
+                    <div class="stat-item"><div class="value">${c.taux_conversion_estime_pct==null?'—':c.taux_conversion_estime_pct+'%'}</div><div class="label">Conversion vues→abonnés observée</div></div>
+                    <div class="stat-item"><div class="value"><span class="badge ${confCls}">${pred.confiance}</span></div><div class="label">Confiance</div></div>
+                </div>
+                <table>
+                    <thead><tr><th>Horizon</th><th>Abonnés (gain)</th><th>Vues (gain)</th><th>Vidéos</th></tr></thead>
+                    <tbody>${rows}</tbody>
+                </table>
+                ${scenarioRows ? `<h4 style="margin-top:1rem">Scénarios avec marge d’incertitude</h4><div class="mini">${escapeAuditText(pred.hypotheses_scenarios || '')}</div><div class="table-scroll"><table><thead><tr><th>Scénario</th><th>Hypothèse</th><th>Horizon</th><th>Abonnés</th><th>Vues</th></tr></thead><tbody>${scenarioRows}</tbody></table></div>` : ''}
+                ${jalons ? `<div style="margin-top:0.8rem;"><strong class="mini" style="color:#94a3b8;">PROCHAINS PALIERS</strong><div style="margin-top:0.3rem;">${jalons}</div></div>` : ''}`;
+        }
+
+        function afficherPlanRythme(container, plan) {
+            if (!plan) {
+                container.innerHTML = '<span class="mini">Pas encore de plan de rythme disponible.</span>';
+                return;
+            }
+            const prog = (plan.programme_hebdo || []).map(d => `
+                <div class="reco-item">
+                    <span class="badge badge-info">${d.jour}</span>
+                    <div>
+                        <div class="reco-detail">${d.type}</div>
+                        ${d.duree_cible_min ? `<div class="mini">Durée cible : ${d.duree_cible_min} min</div>` : ''}
+                    </div>
+                </div>`).join('');
+            const repro = (plan.a_reproduire || []).map(v => `
+                <div class="reco-item">
+                    <span class="badge badge-ok">${formatNumber(v.vues)} vues</span>
+                    <div>
+                        <div class="reco-title">${(v.titre || '').substring(0, 60)}</div>
+                        <div class="mini">Mots-clés : ${(v.mots_cles || []).map(m => '<span class="tag">' + m + '</span>').join(' ')}</div>
+                    </div>
+                </div>`).join('');
+            container.innerHTML = `
+                <div class="stat-grid" style="margin-bottom:0.8rem;">
+                    <div class="stat-item"><div class="value">${plan.cadence_actuelle_jours || '-'}</div><div class="label">Cadence (jours)</div></div>
+                    <div class="stat-item"><div class="value">${plan.videos_par_semaine || '-'}</div><div class="label">Vidéos / semaine</div></div>
+                    <div class="stat-item"><div class="value">${plan.duree_gagnante_min || '-'}</div><div class="label">Durée gagnante (min)</div></div>
+                    <div class="stat-item"><div class="value">${(plan.objectif_mensuel && plan.objectif_mensuel.videos_par_mois) || '-'}</div><div class="label">Objectif vidéos / mois</div></div>
+                </div>
+                <div style="margin-bottom:0.8rem;"><strong class="mini" style="color:#94a3b8;">📌 CE QUI A MARCHÉ — À REPRODUIRE</strong>${repro}</div>
+                <div><strong class="mini" style="color:#94a3b8;">📅 PROGRAMME HEBDOMADAIRE SUGGÉRÉ</strong>${prog}</div>`;
+        }
+
+        async function mettreSousSurveillance() {
+            const nom = document.getElementById('cibleInput').value.trim();
+            if (!nom) return;
+            const btn = document.getElementById('btnCible');
+            const status = document.getElementById('cibleStatus');
+            status.textContent = 'Recherche de la chaîne...';
+            btn.disabled = true;
+            try {
+                const r = await fetch('/api/surveillance/cible', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({nom: nom})
+                });
+                const d = await r.json();
+                if (!d.ok) {
+                    status.textContent = '❌ ' + (d.erreur || 'Erreur');
+                } else {
+                    status.innerHTML = '✅ Chaîne <strong>' + (d.chaine.titre || nom) + '</strong> mise sous surveillance. Ses stats apparaissent désormais sur le Dashboard.';
+                    document.getElementById('cibleInput').value = '';
+                    chargerCibleActuelle();
+                }
+            } catch(e) {
+                status.textContent = 'Erreur de connexion : ' + e.message;
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function chargerCibleActuelle() {
+            const el = document.getElementById('cibleActuelle');
+            try {
+                const r = await fetch('/api/surveillance/statut');
+                const d = await r.json();
+                if (d.ok && d.chaine) {
+                    el.innerHTML = 'Sous surveillance : <strong>' + d.chaine.titre + '</strong> — ' +
+                        formatNumber(d.chaine.abonnes) + ' abonnés · ' +
+                        formatNumber(d.chaine.vues_total) + ' vues · ' +
+                        d.chaine.videos_total + ' vidéos';
+                } else {
+                    el.textContent = '';
+                }
+            } catch(e) {}
+        }
+
+        function afficherComparaison(comparaisons) {
+            const row = document.getElementById('compareRow');
+            if (!comparaisons || !comparaisons.length) {
+                document.getElementById('resultatComparaison').classList.add('hidden');
+                return;
+            }
+            document.getElementById('resultatComparaison').classList.remove('hidden');
+            row.innerHTML = comparaisons.map(c => {
+                const ch = c.chaine || {};
+                const ratio = c.ratio_vues || 0;
+                const bar = Math.min(100, ratio * 20);
+                const color = ratio >= 1 ? 'green' : 'red';
+                return `
+                <div class="compare-card">
+                    <h4>${ch.titre || '?'}</h4>
+                    <div class="metric"><span class="m-label">Abonnés</span><span class="m-value">${formatNumber(ch.abonnes)}</span></div>
+                    <div class="metric"><span class="m-label">Vues/vidéo</span><span class="m-value">${formatNumber(c.vues_moyennes)}</span></div>
+                    <div class="metric"><span class="m-label">Engagement</span><span class="m-value">${c.engagement ?? '-'}%</span></div>
+                    <div class="metric"><span class="m-label">Durée top</span><span class="m-value">${c.duree_top ?? '-'} min</span></div>
+                    <div class="metric"><span class="m-label">Cadence</span><span class="m-value">${c.cadence_jours ?? '-'} j</span></div>
+                    <div class="metric"><span class="m-label">vs ma chaîne</span><span class="m-value" style="color:${ratio >= 1 ? '#34d399' : '#f87171'}">${ratio.toFixed(1)}x</span></div>
+                    <div class="bar-wrap"><div class="bar ${color}" style="width:${bar}%"></div></div>
+                    <div style="margin-top:0.8rem;">
+                        ${(c.motifs_gagnants || []).slice(0, 4).map(m => `<span class="tag">${m.mot}</span>`).join('')}
+                    </div>
+                </div>`;
+            }).join('');
+
+            // Tops des concurrents
+            const tops = document.getElementById('topsConcurrents');
+            tops.innerHTML = comparaisons.map(c => {
+                const ch = c.chaine || {};
+                const vids = (c.top_videos || []).slice(0, 3);
+                return `<div style="margin-bottom:1rem;">
+                    <strong style="color:#93c5fd;">${ch.titre}</strong>
+                    ${vids.map(v => `<div class="mini" style="padding:0.25rem 0;">🎬 ${v.titre.substring(0, 60)} — ${formatNumber(v.vues)} vues</div>`).join('')}
+                </div>`;
+            }).join('');
+        }
+
+        async function auditerMaChaine() {
+            const concurrents = document.getElementById('concurrentsInput').value.trim();
+            document.getElementById('error').classList.add('hidden');
+            document.getElementById('loading').classList.remove('hidden');
+            document.getElementById('resultatMoi').classList.add('hidden');
+            document.getElementById('resultatComparaison').classList.add('hidden');
+            document.getElementById('btnAuditMoi').disabled = true;
+            document.getElementById('auditMoiStatus').textContent = 'Identification de ta chaîne + analyse en cours...';
+
+            try {
+                const periode = document.getElementById('periodeDecisions').value;
+                let url = '/api/audit/ma-chaine?periode=' + encodeURIComponent(periode);
+                if (periode === 'personnalisee') {
+                    const start = document.getElementById('dateDebutAudit').value;
+                    const end = document.getElementById('dateFinAudit').value;
+                    if (!start || !end || start > end) throw new Error('Choisis une date de début et une date de fin valides.');
+                    url += '&date_debut=' + encodeURIComponent(start) + '&date_fin=' + encodeURIComponent(end);
+                }
+                if (concurrents) url += '&concurrents=' + encodeURIComponent(concurrents);
+                const r = await fetch(url);
+                const data = await r.json();
+
+                if (!data.ok) {
+                    afficherErreur(data.erreur || 'Erreur lors de l\'audit');
+                    return;
+                }
+
+                const audit = data.audit || {};
+                dernierAuditPourBrief = data;
+                document.getElementById('maChaineStats').innerHTML = '';
+                afficherStats(document.getElementById('maChaineStats'), data.ma_chaine || {}, audit.patterns || {});
+                renderAuditAnalytics(audit);
+                await chargerExperiencesAudit();
+                afficherDiagnosticsParFormat(audit.diagnostic_par_format);
+                afficherSuiviActions(audit.suivi_actions);
+                afficherMemoireAudit(audit.memoire_actions);
+                afficherRecos(document.getElementById('recommandationsMoi'), audit.recommandations);
+                afficherIdees(document.getElementById('ideesMoi'), audit.idees_a_tester);
+                afficherPredictions(document.getElementById('predictionsMoi'), data.predictions || audit.predictions);
+                afficherPlanRythmeParFormat(audit.plan_rythme_par_format);
+
+                document.getElementById('patternsMoi').textContent =
+                    'Les tendances et durées sont calculées séparément par format; elles décrivent des associations observées, pas une cause de performance.';
+
+                document.getElementById('resultatMoi').classList.remove('hidden');
+                afficherComparaison(data.comparaisons);
+                chargerApprentissage();
+            } catch(e) {
+                afficherErreur('Erreur de connexion: ' + e.message);
+            } finally {
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('btnAuditMoi').disabled = false;
+                document.getElementById('auditMoiStatus').textContent = '';
+            }
+        }
+
+        document.getElementById('periodeDecisions')?.addEventListener('change', event => {
+            document.getElementById('datesPeriodePersonnalisee').style.display = event.target.value === 'personnalisee' ? 'flex' : 'none';
+        });
+
+        async function auditerChaine() {
+            const channel = document.getElementById('channelInput').value.trim();
+            if (!channel) return;
+            document.getElementById('error').classList.add('hidden');
+            document.getElementById('loading').classList.remove('hidden');
+            document.getElementById('resultatAutre').classList.add('hidden');
+            document.getElementById('auditAutreStatus').textContent = 'Audit en cours...';
+
+            try {
+                const r = await fetch('/api/audit/chaine?channel=' + encodeURIComponent(channel));
+                const data = await r.json();
+                if (data.erreur) {
+                    afficherErreur(data.erreur);
+                    return;
+                }
+                const audit = data.audit || {};
+                afficherStats(document.getElementById('autreChaineStats'), audit.chaine || {}, audit.patterns || {});
+                afficherRecos(document.getElementById('recommandationsAutre'), audit.recommandations);
+                afficherMotifs(document.getElementById('motifsAutre'), (audit.patterns || {}).motifs_gagnants);
+                document.getElementById('resultatAutre').classList.remove('hidden');
+            } catch(e) {
+                afficherErreur('Erreur de connexion: ' + e.message);
+            } finally {
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('auditAutreStatus').textContent = '';
+            }
+        }
+
+        async function chargerApprentissage() {
+            try {
+                const r = await fetch('/api/audit/apprentissage');
+                const data = await r.json();
+                const el = document.getElementById('apprentissage');
+                if (data.erreur) { el.innerHTML = '<span class="mini">' + data.erreur + '</span>'; return; }
+                const themes = (data.themes_gagnants || []).slice(0, 8).map(t =>
+                    `<span class="tag">${t.mot} (${t.frequence})</span>`).join('');
+                const duree = data.duree_gagnante_moyenne ? data.duree_gagnante_moyenne + ' min' : '-';
+                const commentaires = data.commentaires || {};
+                const besoins = (commentaires.besoins || []).slice(0, 6).map(b =>
+                    `<span class="tag">${b.theme} (${b.nb})</span>`).join('');
+                el.innerHTML = `
+                    <div class="stat-grid" style="margin-bottom:0.5rem;">
+                        <div class="stat-item"><div class="value">${data.nb_audits}</div><div class="label">Audits effectués</div></div>
+                        <div class="stat-item"><div class="value">${duree}</div><div class="label">Durée gagnante moy.</div></div>
+                        <div class="stat-item"><div class="value">${commentaires.nb_commentaires || 0}</div><div class="label">Commentaires analysés</div></div>
+                        <div class="stat-item"><div class="value" style="font-size:1rem;">${themes || '—'}</div><div class="label">Thèmes gagnants cumulés</div></div>
+                    </div>
+                    <div class="mini">Besoins agrégés des spectateurs : ${besoins || '—'}</div>`;
+            } catch(e) {}
+        }
+
+        // ===== Commentaires YouTube (besoins des prieurs) =====
+        async function analyserCommentaires() {
+            const btn = document.getElementById('btnComments');
+            const st = document.getElementById('commentsStatus');
+            btn.disabled = true;
+            st.textContent = 'Démarrage de l’analyse…';
+            try {
+                const r = await fetch('/api/comments/analyser');
+                const d = await r.json();
+                if (!d.ok) {
+                    st.textContent = '❌ ' + (d.erreur || 'Echec');
+                    btn.disabled = false;
+                } else {
+                    suivreAnalyseCommentaires();
+                }
+            } catch(e) {
+                st.textContent = 'Erreur reseau : ' + e.message;
+                btn.disabled = false;
+            }
+        }
+
+        let commentsPoll = null;
+        async function suivreAnalyseCommentaires() {
+            const btn = document.getElementById('btnComments');
+            const st = document.getElementById('commentsStatus');
+            try {
+                const r = await fetch('/api/comments/statut');
+                const d = await r.json();
+                if (!d.ok) throw new Error(d.erreur || 'Statut indisponible');
+                const progression = d.total ? ` ${d.current || 0}/${d.total}` : '';
+                st.textContent = '⏳ ' + (d.message || 'Analyse en cours…') + progression;
+                if (d.status === 'completed') {
+                    if (commentsPoll) clearTimeout(commentsPoll);
+                    commentsPoll = null;
+                    btn.disabled = false;
+                    st.textContent = '✅ Analyse terminée.';
+                    chargerDernieresCommentaires();
+                    chargerCommentairesHistoriques(true);
+                    return;
+                }
+                if (d.status === 'failed') {
+                    if (commentsPoll) clearTimeout(commentsPoll);
+                    commentsPoll = null;
+                    btn.disabled = false;
+                    st.textContent = '❌ ' + (d.error || d.message || 'Analyse échouée');
+                    return;
+                }
+                commentsPoll = setTimeout(suivreAnalyseCommentaires, 1200);
+            } catch(e) {
+                btn.disabled = false;
+                st.textContent = 'Erreur de suivi : ' + e.message;
+            } finally {
+            }
+        }
+
+        let commentairesParCategorie = {};
+
+        function afficherCategorieCommentaires(theme) {
+            const cible = document.getElementById('commentsCategoryDetails');
+            if (!cible) return;
+            const commentaires = commentairesParCategorie[theme] || [];
+            const lignes = commentaires.map(function(c) {
+                const date = c.date ? new Date(c.date).toLocaleString('fr-FR', {dateStyle:'medium', timeStyle:'short'}) : 'date inconnue';
+                return '<div style="background:#111c2f;border-left:3px solid #10b981;padding:0.55rem 0.75rem;margin-bottom:0.4rem;border-radius:0 6px 6px 0;">' +
+                    '<b style="color:#6ee7b7;">' + echapperCommentaire(c.auteur || 'Anonyme') + '</b> ' +
+                    '<span style="color:#94a3b8;font-size:0.75rem;">' + date + '</span>' +
+                    (c.est_priere ? ' <span style="color:#fbbf24;font-size:0.72rem;">🙏 prière/demande</span>' : '') + '<br>' +
+                    '<span style="color:#e2e8f0;">' + echapperCommentaire(c.texte || '') + '</span></div>';
+            }).join('');
+            cible.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">' +
+                '<strong style="color:#a7f3d0;">' + echapperCommentaire(theme.toUpperCase()) + ' — ' + commentaires.length + ' commentaire(s)</strong>' +
+                '<button type="button" class="btn btn-secondary" style="padding:0.2rem 0.55rem;" onclick="document.getElementById(\'commentsCategoryDetails\').innerHTML=\'\'">Fermer</button></div>' + lignes;
+            cible.scrollIntoView({behavior:'smooth', block:'nearest'});
+        }
+
+        function afficherCommentaires(d) {
+            const box = document.getElementById('commentsResult');
+            const a = d.analyse || {};
+            const besoins = a.besoins || [];
+            const prieres = a.prieres || [];
+            const demandes = a.demandes_priere || [];
+            const angle = a.angle_analyse || null;
+            const anglesSecondaires = a.angles_secondaires || [];
+            const mots = a.mots_frequents || [];
+            const commentateurs = a.commentateurs_actifs || [];
+            const recents = a.commentaires_recents || [];
+            const synthese = d.synthese || {};
+            commentairesParCategorie = {};
+            besoins.forEach(function(b) { commentairesParCategorie[b.theme] = b.commentaires || []; });
+
+            let html = '';
+            if (angle) {
+                html += '<div class="mini" style="margin-bottom:.7rem;padding:.55rem .7rem;border-left:3px solid #a78bfa;background:#172033;">' +
+                    '<b>Angle de cet audit :</b> ' + echapperCommentaire(angle.label || 'Vue générale') +
+                    (angle.raison ? ' — ' + echapperCommentaire(angle.raison) : '') +
+                    (anglesSecondaires.length ? '<br><span style="color:#94a3b8;">Autres lectures : ' + anglesSecondaires.map(x => echapperCommentaire(x.label || '')).filter(Boolean).join(' · ') + '</span>' : '') +
+                    '</div>';
+            }
+            if (synthese && synthese.texte) {
+                html += '<div style="background:#1e3a5f; border:1px solid #3b82f6; color:#93c5fd; padding:0.8rem 1rem; border-radius:6px; margin-bottom:0.8rem; font-size:0.88rem; line-height:1.5;">' +
+                    '<strong>🧠 Synthèse IA :</strong> ' + synthese.texte.replace(/\n/g, '<br>') + '</div>';
+            }
+
+            if (besoins.length) {
+                html += '<div style="margin-bottom:0.8rem;"><strong style="color:#94a3b8; font-size:0.8rem;">🕯️ BESOINS EXPRIMÉS (ce qui touche les prieurs) :</strong><div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:0.4rem;">' +
+                    besoins.map(function(b) {
+                        return '<button type="button" onclick="afficherCategorieCommentaires(\'' + b.theme + '\')" style="cursor:pointer;background:#0f172a;border:1px solid #334155;color:#34d399;padding:0.3rem 0.7rem;border-radius:20px;font-size:0.8rem;">' +
+                            echapperCommentaire(b.theme) + ' <b>' + b.nb + '</b></button>';
+                    }).join('') + '</div><div class="mini" style="margin-top:0.35rem;">Clique sur une catégorie pour voir les commentaires exacts.</div>' +
+                    '<div id="commentsCategoryDetails" style="margin-top:0.7rem;"></div></div>';
+            }
+
+            if (demandes.length) {
+                html += '<div style="margin-bottom:.8rem;"><strong style="color:#94a3b8;font-size:.8rem;">🫶 DEMANDES DE PRIÈRE PRÉCISES :</strong><div style="margin-top:.4rem;">' +
+                    demandes.map(function(p) {
+                        const date = p.date ? new Date(p.date).toLocaleString('fr-FR', {dateStyle:'medium', timeStyle:'short'}) : 'date inconnue';
+                        const themes = (p.themes || []).length ? ' — ' + echapperCommentaire(p.themes.join(', ')) : '';
+                        return '<div style="background:#0f172a;border-left:3px solid #f59e0b;padding:.55rem .8rem;margin-bottom:.45rem;border-radius:0 6px 6px 0;font-size:.85rem;">' +
+                            '<span style="color:#fbbf24;font-weight:600;">' + echapperCommentaire(p.auteur || '?') + '</span> ' +
+                            '<span style="color:#94a3b8;font-size:.75rem;">' + date + themes + '</span><br>' +
+                            '<b>Demande exacte :</b> ' + echapperCommentaire(p.demande_exacte || '') + '</div>';
+                    }).join('') + '</div></div>';
+            }
+
+            if (prieres.length) {
+                html += '<div style="margin-bottom:0.8rem;"><strong style="color:#94a3b8; font-size:0.8rem;">🙏 PRIÈRES ÉCRITES PAR LES SPECTATEURS :</strong><div style="margin-top:0.4rem;">' +
+                    prieres.map(function(p) {
+                        const date = p.date ? new Date(p.date).toLocaleString('fr-FR', {dateStyle:'medium', timeStyle:'short'}) : 'date inconnue';
+                        return '<div style="background:#0f172a; border-left:3px solid #10b981; padding:0.5rem 0.8rem; margin-bottom:0.4rem; border-radius:0 6px 6px 0; font-size:0.85rem;">' +
+                            '<span style="color:#34d399; font-weight:600;">' + echapperCommentaire(p.auteur || '?') + '</span> ' +
+                            '<span style="color:#94a3b8; font-size:0.75rem;">' + date + '</span><br>' +
+                            echapperCommentaire((p.texte || '').substring(0, 180)) + '</div>';
+                    }).join('') + '</div></div>';
+            }
+
+            if (recents.length) {
+                html += '<div style="margin-bottom:0.8rem;"><strong style="color:#94a3b8; font-size:0.8rem;">🕒 COMMENTAIRES LES PLUS RÉCENTS :</strong><div style="margin-top:0.4rem;">' +
+                    recents.map(function(c) {
+                        const date = c.date ? new Date(c.date).toLocaleString('fr-FR', {dateStyle:'medium', timeStyle:'short'}) : 'date inconnue';
+                        return '<div style="background:#0f172a;border-left:3px solid #3b82f6;padding:0.5rem 0.8rem;margin-bottom:0.4rem;border-radius:0 6px 6px 0;font-size:0.85rem;">' +
+                            '<b style="color:#93c5fd;">' + echapperCommentaire(c.auteur || 'Anonyme') + '</b> ' +
+                            '<span style="color:#94a3b8;font-size:0.75rem;">' + date + '</span><br>' +
+                            echapperCommentaire(c.texte || '') + '</div>';
+                    }).join('') + '</div></div>';
+            }
+
+            if (commentateurs.length) {
+                html += '<div style="margin-bottom:0.8rem;"><strong style="color:#94a3b8; font-size:0.8rem;">💬 COMMENTATEURS ACTIFS (à citer dans tes vidéos) :</strong><div style="margin-top:0.4rem;">' +
+                    commentateurs.map(function(c) {
+                        return '<span style="background:#1e3a5f; color:#93c5fd; padding:0.3rem 0.7rem; border-radius:20px; font-size:0.8rem; margin-right:0.4rem; display:inline-block; margin-bottom:0.3rem;">' +
+                            c.nom + ' (' + c.nb_commentaires + ')</span>';
+                    }).join('') + '</div></div>';
+            }
+
+            if (mots.length) {
+                html += '<div><strong style="color:#94a3b8; font-size:0.8rem;">🔑 Mots qui reviennent le plus :</strong><div style="margin-top:0.4rem;">' +
+                    mots.map(function(m) {
+                        return '<span style="background:#0f172a; border:1px solid #334155; color:#e2e8f0; padding:0.25rem 0.6rem; border-radius:20px; font-size:0.78rem; margin-right:0.35rem; display:inline-block; margin-bottom:0.3rem;">' +
+                            m.mot + ' ×' + m.nb + '</span>';
+                    }).join('') + '</div></div>';
+            }
+
+            if (!html) html = '<span class="mini">Analyse vide — aucune donnee exploitable.</span>';
+            box.innerHTML = html;
+        }
+
+        async function chargerDernieresCommentaires() {
+            try {
+                const r = await fetch('/api/comments/dernieres');
+                const d = await r.json();
+                if (d.ok && d.analyse) {
+                    afficherCommentaires(d);
+                } else {
+                    document.getElementById('commentsResult').innerHTML =
+                        '<span class="mini">Aucune analyse pour le moment. Clique « Analyser les commentaires ».</span>';
+                }
+            } catch(e) {}
+        }
+
+        let commentsArchiveOffset = 0;
+        function echapperCommentaire(valeur) {
+            const node = document.createElement('div');
+            node.textContent = valeur || '';
+            return node.innerHTML;
+        }
+        async function chargerCommentairesHistoriques(reinitialiser) {
+            const box = document.getElementById('commentsArchive');
+            const btn = document.getElementById('btnOldComments');
+            if (reinitialiser) {
+                commentsArchiveOffset = 0;
+                box.innerHTML = '<span class="mini">Chargement de l’archive locale…</span>';
+            }
+            try {
+                const r = await fetch('/api/comments/archive?offset=' + commentsArchiveOffset + '&limit=25&ordre=recent');
+                const d = await r.json();
+                if (!d.ok) {
+                    box.innerHTML = '<span class="mini">Aucun commentaire historique disponible : lance l’analyse complète.</span>';
+                    return;
+                }
+                const lignes = (d.comments || []).map(function(c) {
+                    const date = c.date ? new Date(c.date).toLocaleDateString('fr-FR') : 'date inconnue';
+                    return '<div style="background:#0f172a;border-left:3px solid #64748b;padding:0.45rem 0.7rem;margin-bottom:0.35rem;border-radius:0 5px 5px 0;">' +
+                        '<b style="color:#cbd5e1;">' + echapperCommentaire(c.auteur || 'Anonyme') + '</b> <span style="color:#94a3b8;">(' + date + ')</span><br>' +
+                        echapperCommentaire(c.texte || '') + '</div>';
+                }).join('');
+                if (reinitialiser) {
+                    box.innerHTML = '<div class="mini" style="margin-bottom:0.4rem;">Archive locale : ' + d.total + ' commentaires. Du plus récent au plus ancien.</div>' + lignes;
+                } else {
+                    box.insertAdjacentHTML('beforeend', lignes);
+                }
+                commentsArchiveOffset += (d.comments || []).length;
+                if (commentsArchiveOffset < d.total) {
+                    btn.textContent = 'Voir 25 commentaires plus anciens (' + commentsArchiveOffset + '/' + d.total + ')';
+                    btn.style.display = '';
+                    btn.onclick = function() { chargerCommentairesHistoriques(false); };
+                } else {
+                    btn.textContent = 'Tous les commentaires archivés sont affichés';
+                    btn.style.display = 'none';
+                }
+            } catch(e) {
+                box.innerHTML = '<span class="mini">Impossible de lire l’archive : ' + echapperCommentaire(e.message) + '</span>';
+            }
+        }
+
+        let assignedReplyBatchId = '';
+        function echapperAttribution(value) {
+            const node = document.createElement('div'); node.textContent = value || ''; return node.innerHTML;
+        }
+        async function chargerComptesReponses() {
+            const select = document.getElementById('replyYoutubeAccount');
+            try {
+                const d = await (await fetch('/api/youtube/accounts')).json();
+                if (!d.ok) return;
+                select.innerHTML = '';
+                (d.accounts || []).forEach(a => {
+                    const option = document.createElement('option');
+                    option.value = a.id || 'default';
+                    option.textContent = (a.name || a.id) + (a.is_active ? ' — actif' : '');
+                    option.selected = !!a.is_active;
+                    select.appendChild(option);
+                });
+            } catch (e) {}
+        }
+        async function preparerReponsesAttribuees() {
+            const file = document.getElementById('replyAssignmentFile').files[0];
+            const status = document.getElementById('assignedRepliesStatus');
+            const preview = document.getElementById('assignedRepliesPreview');
+            if (!file) { status.textContent = 'Choisis d’abord un fichier TXT ou CSV.'; return; }
+            status.textContent = 'Recherche des vidéos et des commentaires…'; preview.innerHTML = '';
+            const data = new FormData(); data.append('fichier', file);
+            data.append('account_id', document.getElementById('replyYoutubeAccount').value || 'default');
+            try {
+                const response = await fetch('/api/comments/replies/preview', {method:'POST', body:data});
+                const d = await response.json();
+                if (!d.ok) { status.textContent = d.erreur || 'Impossible de préparer les réponses.'; return; }
+                assignedReplyBatchId = d.batch_id;
+                const items = d.items || [];
+                status.textContent = 'Chaîne : ' + d.channel + ' · ' + d.ready + ' réponse(s) prêtes. Les correspondances incertaines restent bloquées.';
+                preview.innerHTML = items.map(item => {
+                    const idx = Number(item.row);
+                    const ready = item.status === 'ready';
+                    const color = ready ? '#22c55e' : (item.status === 'ambiguous' ? '#f59e0b' : '#f87171');
+                    let body = '<div style="color:'+color+';font-weight:600;margin-bottom:.35rem;">'+echapperAttribution(item.status)+'</div>';
+                    body += '<div><b>Pour :</b> '+echapperAttribution(item.author || item.person)+' · <b>Vidéo :</b> '+echapperAttribution(item.target_title || item.target)+'</div>';
+                    if (item.target_url) body += '<div><a target="_blank" rel="noopener" href="'+encodeURI(item.target_url)+'">Ouvrir la vidéo attribuée</a></div>';
+                    if (item.source_comment) body += '<div class="mini" style="margin:.35rem 0;"><b>Commentaire retrouvé :</b> '+echapperAttribution(item.source_comment)+'</div>';
+                    if (item.reason) body += '<div class="mini" style="margin:.35rem 0;">'+echapperAttribution(item.reason)+'</div>';
+                    if (item.matches && item.matches.length) body += '<div class="mini">'+item.matches.map(m => echapperAttribution(m.excerpt)).join('<br>—<br>')+'</div>';
+                    if (ready) body += '<label style="display:flex;gap:.45rem;align-items:center;margin-top:.55rem;"><input type="checkbox" class="assigned-reply-check" value="'+idx+'" checked> Inclure cette réponse</label><textarea class="assigned-reply-text" data-row="'+idx+'" rows="3" style="width:100%;margin-top:.45rem;padding:.55rem;background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:5px;">'+echapperAttribution(item.reply)+'</textarea>';
+                    return '<div style="background:#0f172a;border-left:3px solid '+color+';padding:.75rem;margin-bottom:.55rem;border-radius:0 6px 6px 0;">'+body+'</div>';
+                }).join('');
+                if (d.ready) preview.innerHTML += '<button class="btn btn-primary" id="btnPublishAssignedReplies" onclick="publierReponsesAttribuees()">Publier les réponses sélectionnées</button>';
+            } catch (e) { status.textContent = 'Erreur : ' + e.message; }
+        }
+        async function publierReponsesAttribuees() {
+            const rows = [...document.querySelectorAll('.assigned-reply-check:checked')].map(x => Number(x.value));
+            if (!rows.length) { alert('Sélectionne au moins une réponse.'); return; }
+            if (!confirm('Ces réponses seront publiées publiquement sous les commentaires YouTube sélectionnés. Continuer ?')) return;
+            const button = document.getElementById('btnPublishAssignedReplies');
+            button.disabled = true; button.textContent = 'Publication en cours…';
+            const replies = {};
+            document.querySelectorAll('.assigned-reply-text').forEach(x => replies[x.dataset.row] = x.value);
+            try {
+                const response = await fetch('/api/comments/replies/publish', {method:'POST', headers:{'Content-Type':'application/json'},
+                    body:JSON.stringify({batch_id:assignedReplyBatchId, rows, replies, confirm:true})});
+                const d = await response.json();
+                const done = (d.results || []).filter(x => x.ok).length;
+                const failed = (d.results || []).filter(x => !x.ok);
+                document.getElementById('assignedRepliesStatus').textContent = 'Réponses publiées : '+done+' · échecs : '+failed.length+(failed.length ? ' — '+failed.map(x => x.erreur).join(' | ') : '');
+                button.textContent = 'Publication terminée';
+            } catch (e) {
+                document.getElementById('assignedRepliesStatus').textContent = 'Erreur de publication : '+e.message;
+                button.disabled = false; button.textContent = 'Réessayer les réponses sélectionnées';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            chargerApprentissage();
+            chargerCibleActuelle();
+            chargerDernieresCommentaires();
+            chargerComptesReponses();
+        });
+    </script>
+    <script>
+        // Stats systeme dans la barre du haut (rafraichi toutes les 2s)
+        function majStatsSysteme() {
+            fetch('/api/system/stats').then(function(r){ return r.json(); }).then(function(d){
+                if (d.cpu === undefined) return;
+                document.getElementById('stCpu').textContent = d.cpu;
+                document.getElementById('stRam').textContent = d.ram_pct;
+                var dsk = document.getElementById('stDisk');
+                dsk.textContent = (d.disque_pct !== null && d.disque_pct !== undefined) ? d.disque_pct : '—';
+                document.getElementById('stGpu').textContent = d.gpu_nom || '—';
+            }).catch(function(){});
+        }
+        setInterval(majStatsSysteme, 2000);
+        majStatsSysteme();
+    </script>
+</body>
+</html>
+

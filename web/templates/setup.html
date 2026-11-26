@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zach Prod — Configuration initiale</title>
+    <link rel="stylesheet" href="/static/zach-prod.css?v=20260827-bg">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #0f172a; color: #e2e8f0; }
+        .navbar { background: #1e293b; padding: 1rem 2rem; display: flex; align-items: center; gap: 2rem; border-bottom: 1px solid #334155; }
+        .navbar h1 { color: #3b82f6; font-size: 1.3rem; }
+        .navbar a { color: #94a3b8; text-decoration: none; font-size: 0.9rem; padding: 0.3rem 0.8rem; border-radius: 4px; }
+        .navbar a:hover { color: #fff; background: #334155; }
+
+        .container { max-width: 820px; margin: 0 auto; padding: 2rem; }
+        h2 { margin-bottom: 0.4rem; }
+        .lead { color: #64748b; font-size: 0.95rem; margin-bottom: 1.8rem; }
+
+        .card { background: #1e293b; border-radius: 8px; padding: 1.5rem; margin-bottom: 1.5rem; border: 1px solid #334155; }
+        .card h3 { color: #94a3b8; font-size: 0.8rem; text-transform: uppercase; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid #334155; }
+
+        .field { margin-bottom: 1.2rem; }
+        .field label { display: block; font-size: 0.85rem; color: #94a3b8; margin-bottom: 0.3rem; }
+        .field input, .field select { width: 100%; padding: 0.6rem; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 0.9rem; }
+        .field input:focus, .field select:focus { outline: none; border-color: #3b82f6; }
+        .field .hint { font-size: 0.75rem; color: #64748b; margin-top: 0.25rem; }
+
+        .btn { padding: 0.6rem 1.4rem; background: #3b82f6; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 0.9rem; }
+        .btn:hover { background: #2563eb; }
+        .btn-success { background: #059669; }
+        .btn-success:hover { background: #047857; }
+        .btn-ghost { background: #334155; }
+        .btn-ghost:hover { background: #475569; }
+
+        .flex-row { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
+
+        /* Import de données */
+        .label-check { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: #e2e8f0; margin: 0.4rem 0; }
+        .label-check input { width: auto; }
+        #impProgress .impbar { height: 8px; background: #0f172a; border-radius: 4px; overflow: hidden; margin: 0.6rem 0; }
+        #impProgress .impbar div { height: 100%; background: #3b82f6; transition: width 0.3s; }
+
+        /* Répertoire de préparation */
+        #checklist { list-style: none; }
+        #checklist li { display: flex; align-items: center; gap: 0.6rem; padding: 0.45rem 0; font-size: 0.9rem; border-bottom: 1px solid #1e293b; }
+        .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+        .dot.ok { background: #34d399; }
+        .dot.no { background: #f87171; }
+        .dot.wip { background: #fbbf24; animation: pulse 1s infinite; }
+        @keyframes pulse { 50% { opacity: 0.3; } }
+        .chk-label { flex: 1; }
+        .chk-detail { color: #94a3b8; font-size: 0.8rem; }
+
+        #scoreBox { text-align: center; padding: 1rem; margin-bottom: 1.5rem; border-radius: 8px; border: 1px solid #334155; background: #1e293b; }
+        #scoreVal { font-size: 2.2rem; font-weight: 700; color: #3b82f6; }
+        #scorePct { font-size: 0.9rem; color: #94a3b8; }
+
+        #msg { opacity: 0; transition: opacity 0.3s; font-size: 0.9rem; }
+        #msg.show { opacity: 1; }
+        .msg-ok { color: #34d399; }
+        .msg-err { color: #f87171; }
+
+        .footer { text-align: center; padding: 2rem; color: #475569; font-size: 0.8rem; }
+        a.link { color: #3b82f6; }
+    </style>
+    <link rel="stylesheet" href="/static/zach-motion.css?v=3">
+    <script defer src="/static/zach-motion.js?v=3"></script>
+    <link rel="stylesheet" href="/static/zach-app-shell.css?v=20261020">
+    <script defer src="/static/zach-app-shell.js?v=20261020"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <h1>Zach Prod</h1>
+        <a href="/">Dashboard</a>
+        <a href="/setup" class="active">Assistant</a>
+    </nav>
+
+    <div class="container">
+        <h2>Configuration initiale</h2>
+        <p class="lead">Vérifie que tout est prêt, puis enregistre tes clés API. L'assistant ne touche à rien d'autre.</p>
+
+        <div id="scoreBox">
+            <div id="scoreVal">…</div>
+            <div id="scorePct">calcul du niveau de préparation</div>
+        </div>
+
+        <div class="card">
+            <h3>Préparation du système</h3>
+            <ul id="checklist"></ul>
+            <div class="flex-row" style="margin-top:1rem;">
+                <button class="btn-ghost btn" onclick="refreshEtat()">Re-vérifier</button>
+                <button class="btn btn-success" onclick="demarrerOllama()" id="btnOllama">Démarrer / vérifier Ollama</button>
+            </div>
+            <div id="msg"></div>
+        </div>
+
+        <div class="card">
+            <h3>Préparation automatique</h3>
+            <p class="lead" style="margin-bottom:0.8rem;">Installe Ollama s'il manque puis télécharge les modèles IA nécessaires (payload local si présent, sinon téléchargement avec progression). Ne touche pas à ce qui est déjà installé.</p>
+            <div class="flex-row">
+                <button class="btn btn-success" onclick="startPreparer()" id="btnPreparer">Tout installer automatiquement</button>
+                <button class="btn-ghost btn" onclick="loadPreparer()">Actualiser</button>
+            </div>
+            <div id="prepProgress" style="margin-top:0.8rem;"></div>
+        </div>
+
+        <div class="card">
+            <h3>Modèles supplémentaires</h3>
+            <p class="lead" style="margin-bottom:0.8rem;">Ajoute un modèle Ollama plus puissant (ex. <code>qwen3:8b</code>). Il sera utilisé s'il devient disponible en plus des modèles par défaut.</p>
+            <div class="flex-row">
+                <input type="text" id="modele_extra" placeholder="qwen3:8b" style="flex:1; padding:0.6rem; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#fff;">
+                <button class="btn btn-success" onclick="installerModele()" id="btnModele">Installer</button>
+            </div>
+            <div id="modelesList" class="chk-detail" style="margin-top:0.6rem;"></div>
+        </div>
+
+        <div class="card">
+            <h3>Voix XTTS (optionnel)</h3>
+            <p class="lead" style="margin-bottom:0.8rem;">Edge TTS (voix en ligne) fonctionne sans rien installer. Le pack XTTS (voix hors-ligne, ~8 Go) est optionnel : importe-le ici ou place-le dans <code>%USERPROFILE%\StudioIA\xtts</code>.</p>
+            <div class="flex-row">
+                <input type="text" id="xtts_source" placeholder="C:\tts-pentest" style="flex:1; padding:0.6rem; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#fff;">
+                <button class="btn btn-success" onclick="importerXtts()">Importer le pack</button>
+            </div>
+            <div id="xttsMsg" class="chk-detail" style="margin-top:0.6rem;"></div>
+        </div>
+
+        <div class="card">
+            <h3>Capacités de la machine (profil auto)</h3>
+            <div id="capsBox">
+                <span class="chk-detail">détection en cours…</span>
+            </div>
+            <div class="flex-row" style="margin-top: 0.8rem;">
+                <button class="btn btn-ghost" onclick="appliquerCapacites()">Appliquer les réglages recommandés</button>
+            </div>
+            <div id="capsMsg"></div>
+        </div>
+
+        <div class="card">
+            <h3>Clés API</h3>
+            <div class="field">
+                <label>Clé API Pexels</label>
+                <input type="text" id="pexels_api_key" placeholder="Clé Pexels (images / vidéos)" value="{{ config.pexels_api_key or '' }}">
+                <div class="hint">Obtiens-la sur <a class="link" href="https://www.pexels.com/api/" target="_blank">pexels.com/api</a></div>
+            </div>
+            <div class="field">
+                <label>Clé API YouTube</label>
+                <input type="text" id="youtube_api_key" placeholder="AIzaSy..." value="{{ config.youtube_api_key or '' }}">
+                <div class="hint">Google Cloud Console → API YouTube Data v3 (quota gratuit 10k/jour)</div>
+            </div>
+            <div class="field">
+                <label>Profil actif</label>
+                <select id="profil_actif">
+                    <option value="prayer" {% if config.profil_actif == 'prayer' %}selected{% endif %}>Prière / méditation</option>
+                    <option value="worship" {% if config.profil_actif == 'worship' %}selected{% endif %}>Adoration</option>
+                    <option value="temoignage" {% if config.profil_actif == 'temoignage' %}selected{% endif %}>Témoignage</option>
+                </select>
+                <div class="hint">Définit le style de génération par défaut.</div>
+            </div>
+            <button class="btn btn-success" onclick="saveConfig()">Enregistrer</button>
+        </div>
+
+        <div class="card">
+            <h3>Importer mes données (ancienne installation)</h3>
+            <div class="field">
+                <label>Dossier source</label>
+                <input type="text" id="imp_source" placeholder="C:\ZachProd">
+                <div class="hint">Copie seule : rien n'est supprimé à la source.</div>
+            </div>
+            <div class="field">
+                <label>Cible (données utilisateur)</label>
+                <input type="text" id="imp_cible" disabled>
+            </div>
+            <div class="field">
+                <label style="font-weight:600;">À importer</label>
+                <label class="label-check"><input type="checkbox" id="imp_config" checked> Configuration &amp; clés API</label>
+                <label class="label-check"><input type="checkbox" id="imp_data" checked> Données (audits, diagnostics, OAuth, corrections)</label>
+                <label class="label-check"><input type="checkbox" id="imp_logs"> Journaux (logs)</label>
+                <label class="label-check"><input type="checkbox" id="imp_projets"> Projets — vidéos générées (<span id="imp_projets_taille">…</span>)</label>
+                <div class="hint" id="imp_projets_warn"></div>
+            </div>
+            <div class="flex-row">
+                <button class="btn btn-success" onclick="startImporter()" id="btnImport">Lancer l'importation</button>
+            </div>
+            <div id="impProgress"></div>
+        </div>
+    </div>
+
+    <div class="footer">Zach Prod — assistant de premier lancement</div>
+
+    <script>
+        const ETAT_LABELS = {
+            ollama: "Ollama",
+            modeles: "Modèles IA",
+            xtts: "Voix XTTS (optionnel)",
+            ffmpeg: "FFmpeg",
+            pexels: "Clé API Pexels",
+            youtube: "Clé API YouTube",
+            profil: "Profil utilisateur",
+            donnees: "Données utilisateur"
+        };
+
+        let checkInterval = null;
+
+        function setMsg(html, ok) {
+            const m = document.getElementById('msg');
+            m.innerHTML = html;
+            m.className = ok ? 'msg-ok show' : 'msg-err show';
+            if (checkInterval) setTimeout(() => { m.className = ''; }, 3500);
+        }
+
+        function renderEtat(data) {
+            const ul = document.getElementById('checklist');
+            ul.innerHTML = '';
+            (data.items || []).forEach(it => {
+                const li = document.createElement('li');
+                const cls = it.ok ? 'ok' : 'no';
+                li.innerHTML = '<span class="dot ' + cls + '"></span>' +
+                    '<span class="chk-label">' + (ETAT_LABELS[it.cle] || it.label) + '</span>' +
+                    '<span class="chk-detail">' + (it.detail || '') + '</span>';
+                ul.appendChild(li);
+            });
+            document.getElementById('scoreVal').textContent = data.score + '%';
+            const okItems = (data.items || []).filter(i => i.ok).length;
+            document.getElementById('scorePct').textContent =
+                data.score >= 100 ? 'Tout est prêt !' : 'Éléments restants : ' + ((data.items || []).length - okItems);
+
+            renderCapacites(data.capacites);
+        }
+
+        function renderCapacites(caps) {
+            const box = document.getElementById('capsBox');
+            if (!caps) {
+                box.innerHTML = '<span class="chk-detail">profil non détecté</span>';
+                return;
+            }
+            box.innerHTML =
+                '<div class="chk-label"><strong>Profil : ' + caps.profil + '</strong></div>' +
+                '<div class="chk-detail">' + (caps.contexte || '') + '</div>' +
+                '<div class="chk-detail">RAM ' + (caps.ram_go ?? '—') + ' Go · ' +
+                    (caps.coeurs ?? '—') + ' cœurs' +
+                    (caps.gpu ? ' · GPU ' + caps.gpu : ' · sans GPU dédié') + '</div>' +
+                '<div class="chk-detail">Vidéo : ' + caps.video_resolution +
+                    ' · Voix : ' + caps.tts_voix +
+                    ' · low_resource : ' + (caps.low_resource ? 'oui' : 'non') + '</div>';
+        }
+
+        async function appliquerCapacites() {
+            setMsg('Application des réglages recommandés…', true);
+            try {
+                const r = await fetch('/api/setup/capacites', { method: 'POST' });
+                const d = await r.json();
+                setMsg((d.ok ? '✓ ' : '✗ ') + (d.message || d.erreur || ''), d.ok);
+                if (d.ok) { setTimeout(refreshEtat, 800); }
+            } catch (e) {
+                setMsg('Requête impossible.', false);
+            }
+        }
+
+        async function refreshEtat() {
+            try {
+                const r = await fetch('/api/setup/etat');
+                const d = await r.json();
+                renderEtat(d);
+            } catch (e) {
+                setMsg('Impossible de contacter l\'assistant.', false);
+            }
+        }
+
+        async function demarrerOllama() {
+            setMsg('Démarrage du serveur Ollama (en arrière-plan)…', true);
+            document.getElementById('btnOllama').disabled = true;
+            try {
+                const r = await fetch('/api/setup/demarrer-ollama', { method: 'POST' });
+                const d = await r.json();
+                setMsg((d.ok ? '✓ ' : '✗ ') + (d.message || 'en cours'), d.ok);
+            } catch (e) {
+                setMsg('Requête impossible.', false);
+            }
+            document.getElementById('btnOllama').disabled = false;
+            setTimeout(refreshEtat, 1500);
+        }
+
+        // ==================== Préparation automatique + modèles ====================
+        let prepPoll = null;
+
+        function renderPrepEtat(d) {
+            const el = document.getElementById('prepProgress');
+            if (!el) return;
+            const t = d.etat || {};
+            let html = '';
+            if (t.actif) {
+                html += '<div class="impbar"><div style="width:' + Math.min(100, Math.round(t.progres || 0)) + '%"></div></div>';
+                html += '<div class="chk-detail">' + (t.message || '') + '</div>';
+                document.getElementById('btnPreparer').disabled = true;
+                if (!prepPoll) prepPoll = setInterval(loadPreparer, 1500);
+            } else {
+                if (prepPoll) { clearInterval(prepPoll); prepPoll = null; }
+                document.getElementById('btnPreparer').disabled = false;
+                if (t.termine) {
+                    html += '<div class="chk-detail">' + (t.message || '') + '</div>';
+                    if (t.rapport) html += '<div class="chk-detail">' + t.rapport + '</div>';
+                    if (t.erreur) html += '<div class="msg-err">' + t.erreur + '</div>';
+                }
+            }
+            el.innerHTML = html;
+            renderModelesList(d);
+        }
+
+        function renderModelesList(d) {
+            const el = document.getElementById('modelesList');
+            if (!el) return;
+            const mq = (d.manquants || []).join(', ') || 'aucun';
+            el.textContent = (d.presents || []).length + ' modèle(s) installé(s) · Manquants : ' + mq +
+                (d.bundle_present ? ' · Payload modèles présent (import local sans réseau).'
+                                 : ' · Payload absent (téléchargement si besoin).');
+        }
+
+        async function loadPreparer() {
+            try {
+                const r = await fetch('/api/setup/preparer/etat');
+                const d = await r.json();
+                renderPrepEtat(d);
+            } catch (e) {}
+        }
+
+        async function startPreparer() {
+            try {
+                const r = await fetch('/api/setup/preparer', { method: 'POST' });
+                const d = await r.json();
+                setMsg((d.ok ? '✓ ' : '✗ ') + (d.message || ''), d.ok);
+                if (d.ok) loadPreparer();
+            } catch (e) {
+                setMsg('Requête impossible.', false);
+            }
+        }
+
+        async function installerModele() {
+            const nom = document.getElementById('modele_extra').value.trim();
+            if (!nom) { setMsg('Entre un nom de modèle (ex. qwen3:8b).', false); return; }
+            document.getElementById('btnModele').disabled = true;
+            try {
+                const r = await fetch('/api/setup/modeles/installer', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ modele: nom })
+                });
+                const d = await r.json();
+                setMsg((d.ok ? '✓ ' : '✗ ') + (d.message || ''), d.ok);
+                if (d.ok) loadPreparer();
+            } catch (e) {
+                setMsg('Requête impossible.', false);
+            }
+            document.getElementById('btnModele').disabled = false;
+        }
+
+        async function importerXtts() {
+            const source = document.getElementById('xtts_source').value.trim();
+            if (!source) { setMsg('Indique le dossier du pack XTTS.', false); return; }
+            if (!confirm('Importer le pack XTTS depuis ' + source + ' ? (copie seule, volumineux)')) return;
+            try {
+                const r = await fetch('/api/setup/xtts/importer', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ source: source })
+                });
+                const d = await r.json();
+                document.getElementById('xttsMsg').innerHTML = (d.ok ? '✓ ' : '✗ ') + (d.message || '');
+                setMsg((d.ok ? '✓ ' : '✗ ') + (d.message || ''), d.ok);
+                setTimeout(refreshEtat, 1200);
+            } catch (e) {
+                setMsg('Requête impossible.', false);
+            }
+        }
+
+        async function saveConfig() {
+            const data = {
+                pexels_api_key: document.getElementById('pexels_api_key').value.trim(),
+                youtube_api_key: document.getElementById('youtube_api_key').value.trim(),
+                profil_actif: document.getElementById('profil_actif').value
+            };
+            try {
+                const r = await fetch('/api/setup/config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const d = await r.json();
+                setMsg((d.ok ? '✓ ' : '✗ ') + (d.message || d.erreur || ''), d.ok);
+                if (d.ok) setTimeout(refreshEtat, 800);
+            } catch (e) {
+                setMsg('Enregistrement impossible.', false);
+            }
+        }
+
+        // ==================== Import de données ====================
+        let impPoll = null;
+
+        function fmtBytes(b) {
+            b = b || 0;
+            const u = ['o', 'Ko', 'Mo', 'Go', 'To']; let i = 0;
+            while (b >= 1024 && i < u.length - 1) { b /= 1024; i++; }
+            return ((i ? b.toFixed(1) : b.toString()) + ' ' + u[i]);
+        }
+
+        function renderImpEtat(e) {
+            const el = document.getElementById('impProgress');
+            if (!el || !e) return;
+            let pct = 0;
+            if (e.octets_total > 0) pct = Math.min(100, Math.round(e.octets_faits / e.octets_total * 100));
+            let html = '<div class="impbar"><div style="width:' + pct + '%"></div></div>';
+            html += '<div class="chk-detail">' + (e.message || '') + '</div>';
+            if (e.actif) {
+                html += '<div class="chk-detail">' + e.copies + ' copié(s) · ' + e.ignores +
+                    ' déjà présent(s) · ' + fmtBytes(e.octets_faits) + ' / ' + fmtBytes(e.octets_total) + '</div>';
+            } else if (e.termine) {
+                html += '<div class="chk-detail">' + (e.rapport || 'Import terminé.') + '</div>';
+                if (e.erreur) html += '<div class="msg-err">' + e.erreur + '</div>';
+                document.getElementById('btnImport').disabled = false;
+                if (impPoll) { clearInterval(impPoll); impPoll = null; }
+                setTimeout(refreshEtat, 800);
+            }
+            el.innerHTML = html;
+        }
+
+        async function loadImporter() {
+            try {
+                const r = await fetch('/api/setup/importer/etat');
+                const d = await r.json();
+                const a = d.analyse || {};
+                const srcIn = document.getElementById('imp_source');
+                if (a.source && !srcIn.value) srcIn.value = a.source;
+                const cibleIn = document.getElementById('imp_cible');
+                if (a.cible) cibleIn.value = a.cible + '\\';
+                const secs = a.sections || {};
+                const prj = secs.projets;
+                document.getElementById('imp_projets_taille').textContent =
+                    prj ? fmtBytes(prj.octets) + ' · ' + prj.fichiers + ' fichiers' : '—';
+                if (prj) {
+                    document.getElementById('imp_projets_warn').textContent =
+                        'Videothèque volumineuse (' + fmtBytes(prj.octets) + '). Ne le fais qu\'une fois.';
+                }
+                renderImpEtat(d.etat);
+                if (d.etat && d.etat.actif) { startImpPoll(); }
+            } catch (e) {}
+        }
+
+        function startImpPoll() {
+            if (impPoll) clearInterval(impPoll);
+            impPoll = setInterval(async () => {
+                try {
+                    const r = await fetch('/api/setup/importer/etat');
+                    const d = await r.json();
+                    renderImpEtat(d.etat);
+                    if (d.etat && !d.etat.actif) { clearInterval(impPoll); impPoll = null; }
+                } catch (e) {}
+            }, 1500);
+        }
+
+        async function startImporter() {
+            const source = document.getElementById('imp_source').value.trim();
+            const sections = [];
+            if (document.getElementById('imp_config').checked) sections.push('config');
+            if (document.getElementById('imp_data').checked) sections.push('data');
+            if (document.getElementById('imp_logs').checked) sections.push('logs');
+            if (document.getElementById('imp_projets').checked) sections.push('projets');
+            if (!sections.length) { setMsg('Choisis au moins une section à importer.', false); return; }
+            if (sections.indexOf('projets') >= 0 &&
+                !confirm('Ceci copiera ' + document.getElementById('imp_projets_taille').textContent +
+                    ' de projets. Continuer ?')) return;
+            document.getElementById('btnImport').disabled = true;
+            try {
+                const r = await fetch('/api/setup/importer', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ source: source, sections: sections })
+                });
+                const d = await r.json();
+                setMsg((d.ok ? '✓ ' : '✗ ') + (d.message || d.erreur || ''), d.ok);
+                if (d.ok) startImpPoll();
+                else document.getElementById('btnImport').disabled = false;
+            } catch (e) {
+                setMsg('Requête impossible.', false);
+                document.getElementById('btnImport').disabled = false;
+            }
+        }
+
+        // Initialisation
+        refreshEtat();
+        loadImporter();
+        loadPreparer();
+    </script>
+</body>
+</html>
+

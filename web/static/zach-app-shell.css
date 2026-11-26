@@ -1,0 +1,207 @@
+/* Zach Prod application shell — shared by every workspace. */
+:root {
+  --app-bg: #070a12;
+  --app-panel: rgba(15, 20, 33, .86);
+  --app-panel-strong: rgba(20, 27, 44, .94);
+  --app-line: rgba(175, 195, 226, .12);
+  --app-text: #f5f7fb;
+  --app-muted: #9ca8bd;
+  --app-accent: #7c9cff;
+  --app-accent-2: #b58cff;
+  --app-good: #49d9aa;
+  --app-radius: 18px;
+  --app-rail: 244px;
+}
+
+body.zp-shell-ready {
+  background-color: var(--app-bg) !important;
+  background-image:
+    radial-gradient(circle at 88% -10%, rgba(124, 156, 255, .18), transparent 28rem),
+    radial-gradient(circle at 4% 96%, rgba(181, 140, 255, .13), transparent 26rem) !important;
+  background-attachment: fixed !important;
+  color: var(--app-text) !important;
+}
+
+body.zp-shell-ready::before {
+  background:
+    linear-gradient(105deg, rgba(4, 6, 12, .92), rgba(6, 9, 18, .72) 52%, rgba(4, 7, 14, .9)),
+    linear-gradient(rgba(255, 255, 255, .018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .018) 1px, transparent 1px) !important;
+  background-size: auto, 42px 42px, 42px 42px !important;
+}
+
+/* The existing navigation becomes a durable desktop app rail. */
+body.zp-shell-ready .navbar {
+  position: fixed !important;
+  inset: 0 auto 0 0 !important;
+  width: var(--app-rail) !important;
+  min-height: 100vh !important;
+  height: 100vh !important;
+  padding: 22px 14px 16px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;
+  gap: 3px !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  border-right: 1px solid var(--app-line) !important;
+  border-bottom: 0 !important;
+  background: linear-gradient(180deg, rgba(13, 18, 31, .98), rgba(8, 11, 21, .96)) !important;
+  box-shadow: 20px 0 48px rgba(0, 0, 0, .22) !important;
+}
+
+body.zp-shell-ready .navbar h1,
+body.zp-shell-ready .navbar > b {
+  display: flex !important;
+  align-items: center !important;
+  min-height: 46px;
+  margin: 0 0 18px !important;
+  padding: 0 10px !important;
+  color: #fff !important;
+  font-size: 1.08rem !important;
+  letter-spacing: .01em;
+}
+
+body.zp-shell-ready .navbar h1::before,
+body.zp-shell-ready .navbar > b::before {
+  content: '';
+  display: block;
+  width: 34px !important;
+  height: 34px !important;
+  flex: 0 0 34px;
+  border-radius: 11px !important;
+  background: url('/static/zach-prod-logo.svg') center / cover no-repeat;
+  box-shadow: 0 8px 22px rgba(124, 156, 255, .35) !important;
+}
+
+body.zp-shell-ready .navbar a {
+  display: flex !important;
+  align-items: center !important;
+  min-height: 40px;
+  padding: 0 12px !important;
+  border: 1px solid transparent;
+  border-radius: 11px !important;
+  color: var(--app-muted) !important;
+  font-weight: 600;
+  font-size: .89rem;
+  transition: color .18s ease, background .18s ease, border-color .18s ease, transform .18s ease !important;
+}
+
+body.zp-shell-ready .navbar a:hover {
+  background: rgba(255, 255, 255, .065) !important;
+  border-color: rgba(255, 255, 255, .08) !important;
+  color: #fff !important;
+  transform: translateX(2px) !important;
+}
+
+body.zp-shell-ready .navbar a.active {
+  border-color: rgba(140, 169, 255, .26) !important;
+  background: linear-gradient(135deg, rgba(92, 125, 233, .34), rgba(171, 117, 255, .22)) !important;
+  color: #fff !important;
+  box-shadow: 0 9px 22px rgba(20, 31, 76, .25), inset 0 1px 0 rgba(255, 255, 255, .12) !important;
+}
+
+body.zp-shell-ready .navbar > div[style*="margin-left:auto"] {
+  width: 100% !important;
+  margin: auto 0 0 !important;
+  padding-top: 14px;
+  border-top: 1px solid var(--app-line);
+  color: var(--app-muted) !important;
+}
+
+body.zp-shell-ready .container,
+body.zp-shell-ready main,
+body.zp-shell-ready .footer {
+  margin-left: var(--app-rail) !important;
+}
+
+body.zp-shell-ready .container,
+body.zp-shell-ready main {
+  max-width: 1560px !important;
+  min-height: 100vh;
+  padding: clamp(28px, 4vw, 58px) clamp(24px, 4vw, 68px) !important;
+}
+
+body.zp-shell-ready .footer { padding-left: clamp(24px, 4vw, 68px) !important; }
+
+body.zp-shell-ready .card,
+body.zp-shell-ready .status-item,
+body.zp-shell-ready .projet-row,
+body.zp-shell-ready .suggestions li {
+  background: linear-gradient(145deg, rgba(23, 30, 48, .89), rgba(12, 17, 30, .9)) !important;
+  border-color: var(--app-line) !important;
+  border-radius: var(--app-radius) !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .18), inset 0 1px 0 rgba(255, 255, 255, .03) !important;
+}
+
+body.zp-shell-ready .card:hover {
+  border-color: rgba(145, 171, 255, .28) !important;
+  box-shadow: 0 20px 46px rgba(0, 0, 0, .25), inset 0 1px 0 rgba(255, 255, 255, .045) !important;
+}
+
+body.zp-shell-ready h1,
+body.zp-shell-ready h2,
+body.zp-shell-ready h3 { letter-spacing: -.022em; color: var(--app-text) !important; }
+body.zp-shell-ready h2 { font-size: clamp(1.45rem, 2vw, 2rem); }
+body.zp-shell-ready p,
+body.zp-shell-ready .sub { color: var(--app-muted); }
+
+body.zp-shell-ready input[type=text],
+body.zp-shell-ready input[type=number],
+body.zp-shell-ready input[type=password],
+body.zp-shell-ready input[type=datetime-local],
+body.zp-shell-ready select,
+body.zp-shell-ready textarea {
+  background: rgba(5, 8, 16, .72) !important;
+  border-color: rgba(183, 202, 235, .16) !important;
+  border-radius: 12px !important;
+}
+
+body.zp-shell-ready input:focus,
+body.zp-shell-ready select:focus,
+body.zp-shell-ready textarea:focus {
+  border-color: rgba(133, 161, 255, .84) !important;
+  box-shadow: 0 0 0 4px rgba(111, 143, 255, .15) !important;
+}
+
+body.zp-shell-ready .btn {
+  min-height: 38px;
+  border-radius: 11px !important;
+  border: 1px solid rgba(255, 255, 255, .08) !important;
+}
+body.zp-shell-ready .btn-primary {
+  background: linear-gradient(135deg, #688cff, #966ff0) !important;
+  box-shadow: 0 10px 25px rgba(80, 108, 229, .24) !important;
+}
+body.zp-shell-ready .btn-success { background: linear-gradient(135deg, #22bb90, #48d9ae) !important; }
+
+body.zp-shell-ready table { border: 1px solid var(--app-line); background: rgba(7, 10, 19, .4); }
+body.zp-shell-ready th { background: rgba(255, 255, 255, .035); }
+body.zp-shell-ready td, body.zp-shell-ready th { border-color: var(--app-line) !important; }
+
+.zp-shell-tools { position: fixed; right: 22px; bottom: 20px; z-index: 700; display: flex; gap: 8px; }
+.zp-shell-button { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 0 12px; border: 1px solid rgba(181, 200, 255, .18); border-radius: 12px; color: #eef3ff; background: rgba(18, 25, 41, .9); box-shadow: 0 12px 28px rgba(0,0,0,.28); backdrop-filter: blur(18px); cursor: pointer; font: 600 .8rem/1 system-ui, sans-serif; }
+.zp-shell-button:hover { background: rgba(43, 56, 91, .94); }
+.zp-kbd { padding: 2px 5px; border: 1px solid rgba(255,255,255,.17); border-radius: 5px; color: #b8c4df; font: 600 .7rem/1 ui-monospace, monospace; }
+.zp-command-backdrop { position: fixed; inset: 0; z-index: 800; display: grid; place-items: start center; padding: min(15vh, 130px) 20px; background: rgba(3, 5, 11, .64); backdrop-filter: blur(7px); }
+.zp-command { width: min(620px, 100%); overflow: hidden; border: 1px solid rgba(180, 201, 255, .2); border-radius: 18px; background: #121a2b; box-shadow: 0 28px 90px rgba(0,0,0,.55); }
+.zp-command-header { display:flex; align-items:center; gap:10px; padding:16px; border-bottom:1px solid var(--app-line); color:#f7f9ff; font-weight:700; }
+.zp-command-list { display:grid; gap:5px; padding:10px; max-height: min(55vh, 440px); overflow:auto; }
+.zp-command-link { display:flex; justify-content:space-between; align-items:center; padding:12px; color:#bdc7db; border-radius:11px; text-decoration:none; font-weight:600; }
+.zp-command-link:hover, .zp-command-link:focus { background:rgba(110,141,245,.16); color:#fff; outline:0; }
+.zp-command-link[aria-current="page"] { color:#fff; background:rgba(110,141,245,.18); }
+
+@media (max-width: 980px) {
+  body.zp-shell-ready .navbar { position: sticky !important; inset: auto !important; width: 100% !important; height: auto !important; min-height: 70px !important; max-height: none !important; padding: 10px 14px !important; flex-direction: row !important; align-items: center !important; overflow-x: auto !important; overflow-y: hidden !important; }
+  body.zp-shell-ready .navbar h1, body.zp-shell-ready .navbar > b { margin: 0 4px 0 0 !important; padding: 0 5px !important; min-height: 38px; white-space: nowrap; }
+  body.zp-shell-ready .navbar h1::before, body.zp-shell-ready .navbar > b::before { width:28px !important; height:28px !important; flex-basis:28px; }
+  body.zp-shell-ready .navbar a { width:auto; min-height:36px; white-space:nowrap; }
+  body.zp-shell-ready .navbar > div[style*="margin-left:auto"] { display:none !important; }
+  body.zp-shell-ready .container, body.zp-shell-ready main, body.zp-shell-ready .footer { margin-left:0 !important; }
+  body.zp-shell-ready .container, body.zp-shell-ready main { padding:26px 18px 54px !important; }
+  body.zp-shell-ready .footer { padding-left:18px !important; }
+}
+
+@media (max-width: 560px) { .zp-shell-tools { right:12px; bottom:12px; } .zp-shell-button .zp-kbd { display:none; } }
+@media (prefers-reduced-motion: reduce) { .zp-shell-ready *, .zp-shell-ready *::before, .zp-shell-ready *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }

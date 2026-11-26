@@ -1,0 +1,26 @@
+{
+  "regles_generales": [
+    "Écrire comme une narration orale naturelle",
+    "Maintenir un narrateur et un point de vue cohérents",
+    "Introduire explicitement tout changement de lieu, de temps ou de personnage",
+    "Faire progresser l'histoire à chaque scène",
+    "Éviter les répétitions et les commentaires de production"
+  ],
+  "regles_storytelling": [
+    "Construire une accroche, une situation, une tension, un tournant et une résolution",
+    "Conserver les caractéristiques des personnages pendant tout le récit",
+    "Décrire uniquement les détails utiles à l'action ou à l'émotion",
+    "Ne jamais transformer automatiquement le récit en prière, sermon ou conseil au public",
+    "Terminer les scènes par une évolution réelle plutôt que par une répétition"
+  ],
+  "mots_a_eviter": ["dans cette vidéo", "dans ce chapitre", "généré par IA", "voici le script"],
+  "regles_grammaire": ["Conserver les temps verbaux cohérents", "Identifier clairement le locuteur des dialogues"],
+  "type_contenu": "storytelling",
+  "structure_script": {
+    "accroche": "Événement, question ou image narrative qui attire immédiatement",
+    "mise_en_place": "Personnages, lieu, objectif et situation initiale",
+    "progression": "Actions et obstacles de plus en plus significatifs",
+    "tournant": "Découverte ou décision qui change la direction du récit",
+    "resolution": "Conséquence claire et conclusion satisfaisante"
+  }
+}

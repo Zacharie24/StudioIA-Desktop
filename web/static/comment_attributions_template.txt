@@ -1,0 +1,8 @@
+# Une ligne par réponse à préparer.
+# Format TXT : TITRE_VIDEO | @PERSONNE | URL_VIDEO_SOURCE_OPTIONNELLE | EXTRAIT_COMMENTAIRE_OPTIONNEL | MESSAGE_OPTIONNEL
+# Ou CSV UTF-8 avec les colonnes : video,personne,source_video,comment,message
+# La vidéo attribuée doit déjà être publiée sur la chaîne YouTube sélectionnée.
+# Sans URL/source et extrait, Studio IA cherche le commentaire archivé et bloque si plusieurs résultats correspondent.
+# Dans message, les variables {titre}, {lien}, {personne} sont disponibles.
+
+Prière pour retrouver la paix | @exemple | https://www.youtube.com/watch?v=ID_VIDEO_SOURCE | priez pour mon fils | Bonjour {personne}, cette prière a été préparée en pensant à votre demande. Voici « {titre} » : {lien}. Que Dieu vous accompagne.

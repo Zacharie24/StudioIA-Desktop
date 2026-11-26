@@ -1,0 +1,15 @@
+{
+  "id": "children",
+  "name": "Histoires enfants",
+  "description": "Histoires originales, douces et sûres pour les enfants de 5 à 8 ans.",
+  "language": "fr",
+  "niche": "enfants",
+  "tags": ["enfants", "histoire", "famille", "original"],
+  "defaults": {
+    "tone": "doux et rassurant",
+    "visual_mode": "images",
+    "music_style": "enfants_apaisant",
+    "audience_age": "5-8",
+    "made_for_kids": true
+  }
+}

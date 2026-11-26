@@ -1,0 +1,9 @@
+gradio>=5.24,<6
+spaces>=0.35
+TTS==0.22.0
+huggingface_hub>=0.25
+# Coqui TTS 0.22 impose cette version sous Python 3.10 ; le runtime ZeroGPU
+# fournit déjà PyTorch, il ne faut donc pas le remplacer ici.
+numpy==1.22.0
+# La version actuelle de librosa/Coqui charge encore pkg_resources.
+setuptools<81

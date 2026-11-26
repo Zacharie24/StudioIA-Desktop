@@ -1,0 +1,1 @@
+"""Intégration Facebook Pages locale."""

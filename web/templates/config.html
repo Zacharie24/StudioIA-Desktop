@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zach Prod — Configuration</title>
+    <link rel="stylesheet" href="/static/zach-prod.css?v=20260827-bg">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #0f172a; color: #e2e8f0; }
+        .navbar { background: #1e293b; padding: 1rem 2rem; display: flex; align-items: center; gap: 2rem; border-bottom: 1px solid #334155; }
+        .navbar h1 { color: #3b82f6; font-size: 1.3rem; }
+        .navbar a { color: #94a3b8; text-decoration: none; font-size: 0.9rem; padding: 0.3rem 0.8rem; border-radius: 4px; }
+        .navbar a:hover { color: #fff; background: #334155; }
+        .navbar a.active { color: #3b82f6; background: #1e3a5f; }
+
+        .container { max-width: 800px; margin: 0 auto; padding: 2rem; }
+        .card { background: #1e293b; border-radius: 8px; padding: 1.5rem; margin-bottom: 1.5rem; border: 1px solid #334155; }
+        .card h3 { color: #94a3b8; font-size: 0.8rem; text-transform: uppercase; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid #334155; }
+
+        .field { margin-bottom: 1.2rem; }
+        .field label { display: block; font-size: 0.85rem; color: #94a3b8; margin-bottom: 0.3rem; }
+        .field input, .field select { width: 100%; padding: 0.6rem; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 0.9rem; }
+        .field input:focus, .field select:focus { outline: none; border-color: #3b82f6; }
+        .field .hint { font-size: 0.75rem; color: #64748b; margin-top: 0.2rem; }
+
+        .btn { padding: 0.6rem 1.5rem; background: #3b82f6; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 0.9rem; }
+        .btn:hover { background: #2563eb; }
+        .btn-success { background: #059669; }
+        .btn-success:hover { background: #047857; }
+        .btn-danger { background: #dc2626; }
+        .btn-danger:hover { background: #b91c1c; }
+
+        .flex-row { display: flex; gap: 0.5rem; align-items: center; }
+
+        #saveMsg { opacity: 0; transition: opacity 0.3s; }
+        #saveMsg.show { opacity: 1; }
+
+        .badge { font-size: 0.7rem; padding: 0.2rem 0.5rem; border-radius: 4px; }
+        .badge-ok { background: #064e3b; color: #34d399; }
+        .badge-warn { background: #451a03; color: #fb923c; }
+
+        .footer { text-align: center; padding: 2rem; color: #475569; font-size: 0.8rem; }
+
+        .key-display {
+            font-family: monospace; background: #0f172a; padding: 0.3rem 0.5rem;
+            border-radius: 4px; font-size: 0.8rem; color: #94a3b8;
+            word-break: break-all;
+        }
+    </style>
+    <link rel="stylesheet" href="/static/zach-motion.css?v=3">
+    <script defer src="/static/zach-motion.js?v=3"></script>
+    <link rel="stylesheet" href="/static/zach-app-shell.css?v=20261020">
+    <script defer src="/static/zach-app-shell.js?v=20261020"></script>
+</head>
+<body class="page-config">
+    <nav class="navbar">
+        <h1>Zach Prod</h1>
+        <a href="/">Dashboard</a>
+        <a href="/edition">Edition</a>
+        <a href="/youtube">YouTube</a>
+        <a href="/audit">Audit</a>
+        <a href="/human-touch">Touche humaine</a>
+        <a href="/automation">Automation</a>
+        <a href="/apprentissage">Apprentissage</a>
+        <a href="/channels">Chaînes</a>
+        <a href="/config" class="active">Configuration</a>
+        <div style="margin-left:auto; display:flex; gap:1.1rem; align-items:center; font-size:0.8rem; color:#94a3b8; white-space:nowrap;" title="Etat du PC">
+            <span>CPU <b id="stCpu" style="color:#e2e8f0;">-</b>%</span>
+            <span>RAM <b id="stRam" style="color:#e2e8f0;">-</b>%</span>
+            <span>DISK <b id="stDisk" style="color:#e2e8f0;">-</b>%</span>
+            <span>GPU <b id="stGpu" style="color:#e2e8f0;">-</b></span>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h2 style="margin-bottom:1rem;">Configuration</h2>
+        <p style="color:#64748b; margin-bottom:1.5rem; font-size:0.9rem;">
+            Modifie les parametres du systeme. Les modifications sont appliquees immediatement.
+        </p>
+
+        <form id="configForm">
+            <div class="card">
+                <h3>API Externes</h3>
+
+                <div class="field">
+                    <label>Cle API YouTube</label>
+                    <div class="flex-row">
+                        <input type="password" id="youtube_api_key" placeholder="{{ 'Clé enregistrée — laisse vide pour conserver' if config.youtube_api_key_configured else 'AIzaSy...' }}" value="" autocomplete="off">
+                        <span id="youtubeStatus" class="badge badge-warn">Vérification…</span>
+                    </div>
+                    <div class="hint">
+                        Obtiens une cle sur
+                        <a href="https://console.cloud.google.com/" target="_blank" style="color:#3b82f6;">Google Cloud Console</a>
+                        (YouTube Data API v3, gratuit quota 10k/jour)
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>Cle API Pexels</label>
+                    <div class="flex-row">
+                        <input type="password" id="pexels_api_key" placeholder="{{ 'Clé enregistrée — laisse vide pour conserver' if config.pexels_api_key_configured else '...' }}" value="" autocomplete="off">
+                        <span id="pexelsStatus" class="badge badge-warn">Vérification…</span>
+                    </div>
+                    <div class="hint">
+                        Obtiens une cle sur
+                        <a href="https://www.pexels.com/api/" target="_blank" style="color:#3b82f6;">Pexels API</a>
+                        (gratuit, pour les images et videos d'illustration)
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Profil & Mode</h3>
+
+                <div class="field">
+                    <label>Profil actif</label>
+                    <select id="profil_actif">
+                        <option value="prayer" {{ 'selected' if config.profil_actif == 'prayer' else '' }}>Prieres chretiennes</option>
+                        <option value="default" {{ 'selected' if config.profil_actif == 'default' else '' }}>Defaut</option>
+                    </select>
+                    <div class="hint">Le profil determine les regles de redaction et le style de contenu</div>
+                </div>
+
+                <div class="field">
+                    <label>Mode de fonctionnement</label>
+                    <select id="mode_fonctionnement">
+                        <option value="local" {{ 'selected' if config.mode != 'online' else '' }}>Local (Ollama)</option>
+                        <option value="online" {{ 'selected' if config.mode == 'online' else '' }}>En ligne (OpenAI)</option>
+                    </select>
+                    <div class="hint">Le mode en ligne utilise l’API OpenAI pour les textes. Il nécessite une clé API et peut entraîner des frais.</div>
+                </div>
+
+                <div class="field">
+                    <label>Mode visuel</label>
+                    <select id="mode_visuel">
+                        <option value="intelligent" {{ 'selected' if config.mode_visuel == 'intelligent' else '' }}>Intelligent (auto)</option>
+                        <option value="simple" {{ 'selected' if config.mode_visuel == 'simple' else '' }}>Simple (texte sur fond)</option>
+                        <option value="avance" {{ 'selected' if config.mode_visuel == 'avance' else '' }}>Avance (scenes multiples)</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>Low Resource Mode</label>
+                    <select id="low_resource">
+                        <option value="true" {{ 'selected' if config.low_resource else '' }}>Active (moins de RAM/VRAM)</option>
+                        <option value="false" {{ 'selected' if not config.low_resource else '' }}>Desactive</option>
+                    </select>
+                    <div class="hint">Limite l'utilisation des ressources pour les machines modestes</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Generateur IA</h3>
+
+                <div class="field">
+                    <label>Fournisseur LLM</label>
+                    <select id="fournisseur_llm">
+                        <option value="ollama" {{ 'selected' if config.fournisseur_llm == 'ollama' else '' }}>Ollama (local, gratuit)</option>
+                        <option value="huggingface" {{ 'selected' if config.fournisseur_llm == 'huggingface' else '' }}>Hugging Face (cloud, Inference Providers)</option>
+                        <option value="omniroute" {{ 'selected' if config.fournisseur_llm == 'omniroute' else '' }}>OmniRoute (cloud, rapide)</option>
+                        <option value="openai" {{ 'selected' if config.fournisseur_llm == 'openai' else '' }}>OpenAI API (cloud)</option>
+                    </select>
+                    <div class="hint">
+                        Ollama : tourne sur ce PC. Hugging Face et OpenAI génèrent dans le cloud. OmniRoute reste disponible comme passerelle compatible.
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>Token Hugging Face (Inference Providers)</label>
+                    <input type="password" id="huggingface_api_key" value="" autocomplete="off"
+                           placeholder="{{ 'Token enregistré — laisse vide pour conserver' if config.huggingface_api_key_configured else 'hf_...' }}">
+                    <div class="hint">Le token doit avoir l'autorisation <em>Inference Providers</em>. Il n'est jamais réaffiché.</div>
+                </div>
+
+                <div class="field" aria-live="polite">
+                    <label>Quota ZeroGPU personnel</label>
+                    <div class="flex-row" style="flex-wrap:wrap;">
+                        <button type="button" class="btn" id="refreshHfQuota">Actualiser le quota</button>
+                        <span id="hfQuotaStatus" class="badge badge-warn">Non vérifié</span>
+                    </div>
+                    <div id="hfQuotaDetails" class="hint" style="margin-top:.55rem;">Le quota est lu depuis Hugging Face au moment de l’actualisation.</div>
+                    <div class="hint">Pour un token fin, active aussi <em>Billing → Read billing usage and payment method status</em>. Le quota est exprimé en temps GPU réel, pas en nombre de vidéos.</div>
+                </div>
+
+                <div class="field">
+                    <label>Endpoint vocal Hugging Face</label>
+                    <input type="url" id="huggingface_tts_endpoint" value="{{ config.huggingface_tts_endpoint or '' }}"
+                           placeholder="https://...endpoints.huggingface.cloud">
+                    <div class="hint">Option recommandée pour une voix distante stable. Une fois renseigné, Studio IA n'utilise ni ElevenLabs ni un moteur vocal local.</div>
+                </div>
+
+                <div class="field">
+                    <label>Modèle vocal Hugging Face</label>
+                    <input type="text" id="huggingface_tts_model" value="{{ config.huggingface_tts_model or '' }}"
+                           placeholder="Ex. facebook/mms-tts-fra (si proposé par l'endpoint)">
+                </div>
+
+                <div class="field">
+                    <label>Consigne de lecture Hugging Face</label>
+                    <input type="text" id="huggingface_tts_voice_description" value="{{ config.huggingface_tts_voice_description or '' }}"
+                           placeholder="Voix masculine française, calme, grave et lente">
+                    <div class="hint">La production utilise le locuteur nommé choisi dans la liste des voix; cette consigne n’en remplace pas l’identité.</div>
+                </div>
+
+                <div class="field">
+                    <label>Voix Hugging Face</label>
+                    <select id="huggingface_tts_mode">
+                        <option value="qwen_custom_voice" {{ 'selected' if config.huggingface_tts_mode in ('', 'qwen_custom_voice', 'qwen_voice_design') else '' }}>Qwen — locuteur nommé, timbre fixe</option>
+                        <option value="mms_haitian_creole" {{ 'selected' if config.huggingface_tts_mode == 'mms_haitian_creole' else '' }}>Créole haïtien — modèle dédié</option>
+                        <option value="vits_haitian_creole" {{ 'selected' if config.huggingface_tts_mode == 'vits_haitian_creole' else '' }}>Créole haïtien — voix VITS alternative</option>
+                    </select>
+                    <div class="hint">Le modèle créole est entraîné pour le créole haïtien. Il utilise uniquement ton Space ZeroGPU personnel et ne bascule pas vers une voix française.</div>
+                </div>
+
+                <div class="field">
+                    <label>Route vocale Hugging Face</label>
+                    <select id="huggingface_tts_route">
+                        <option value="public_then_personal" {{ 'selected' if config.huggingface_tts_route in ('', 'public_then_personal') else '' }}>Automatique : Space public, puis mon ZeroGPU personnel</option>
+                        <option value="personal_then_public" {{ 'selected' if config.huggingface_tts_route == 'personal_then_public' else '' }}>Automatique : personnel puis public</option>
+                        <option value="personal" {{ 'selected' if config.huggingface_tts_route == 'personal' else '' }}>Seulement mon ZeroGPU personnel</option>
+                        <option value="public" {{ 'selected' if config.huggingface_tts_route == 'public' else '' }}>Seulement le Space public gratuit</option>
+                    </select>
+                    <div class="hint">La route choisie sert par défaut hors formulaire Édition. Une génération Édition peut choisir sa propre route. Le Space public n'utilise pas ton quota ZeroGPU personnel.</div>
+                </div>
+                <div class="field">
+                    <label>Route d’images Hugging Face</label>
+                    <select id="huggingface_image_route">
+                        <option value="public_then_paid" {{ 'selected' if config.huggingface.image_route in ('', 'public_then_paid') else '' }}>Automatique : Space public, puis fournisseur payant</option>
+                        <option value="public" {{ 'selected' if config.huggingface.image_route == 'public' else '' }}>Seulement Space public gratuit</option>
+                        <option value="paid" {{ 'selected' if config.huggingface.image_route == 'paid' else '' }}>Seulement fournisseur payant</option>
+                    </select>
+                    <div class="hint">Le Space public est essayé avec attente progressive. Si aucun Space n’est indiqué, le mode automatique utilise directement le fournisseur configuré.</div>
+                </div>
+                <div class="field">
+                    <label>URL du Space public d’images <span class="mini">(facultatif)</span></label>
+                    <input type="url" id="huggingface_public_image_space_url" value="{{ config.huggingface.public_image_space_url or '' }}" placeholder="https://nom-du-space.hf.space">
+                </div>
+                <div class="field">
+                    <label>Moteur d’images Hugging Face</label>
+                    <input type="text" id="huggingface_image_model" value="{{ config.huggingface.image_model or '' }}" placeholder="Ex. black-forest-labs/FLUX.1-schnell">
+                    <div class="hint">Tu peux remplacer ce modèle quand tu veux. Studio IA utilisera ce moteur pour les générations payantes ; le Space public reste prioritaire si tu as renseigné son URL.</div>
+                </div>
+                <div class="field">
+                    <label><input type="checkbox" id="thumbnail_ai_assets_enabled" {{ 'checked' if config.huggingface.thumbnail_ai_assets_enabled is not sameas false else '' }}> Générer deux éléments PNG IA pour les miniatures</label>
+                    <div class="hint">Jusqu’à deux requêtes d’image HF par miniature. Si la route inclut un fournisseur payant, ces appels peuvent consommer des crédits. Si le moteur ou le quota manque, Studio IA conserve le fond existant et termine quand même.</div>
+                </div>
+                <div class="field" style="display:grid;grid-template-columns:1fr 120px;gap:1rem">
+                    <div><label>Nom API Gradio</label><input type="text" id="huggingface_public_image_api_name" value="{{ config.huggingface.public_image_api_name or 'generate' }}" placeholder="generate"></div>
+                    <div><label>Essais</label><input type="number" id="huggingface_public_image_retries" min="1" max="6" value="{{ config.huggingface.public_image_retries or 3 }}"></div>
+                </div>
+
+                <div class="field">
+                    <label>Modele</label>
+                    <input type="text" id="fournisseur_llm_modele"
+                           value="{{ config.fournisseur_llm_modele or '' }}"
+                           placeholder="Qwen/Qwen3-8B / auto / gpt-5.4">
+                    <div class="hint">
+                        Hugging Face : Qwen/Qwen3-8B | Ollama : mistral, qwen2.5:7b... | OpenAI : gpt-5.4... | OmniRoute : auto/fast...
+                    </div>
+                </div>
+                <div class="field">
+                    <label>TikTok Developer — Client key</label>
+                    <input type="text" id="tiktok_client_key" placeholder="Client key" value="{{ config.tiktok_client_key or '' }}">
+                </div>
+                <div class="field">
+                    <label>TikTok Developer — Client secret</label>
+                    <input type="password" id="tiktok_client_secret" placeholder="{{ 'Configurée — laisse vide pour conserver' if config.tiktok_client_secret_configured else 'Client secret' }}" value="" autocomplete="off">
+                </div>
+                <div class="field">
+                    <label>URI de retour TikTok</label>
+                    <input type="text" id="tiktok_redirect_uri" value="{{ config.tiktok_redirect_uri or 'http://127.0.0.1:8080/api/tiktok/oauth/callback' }}">
+                    <div class="hint">Enregistre exactement cette URI dans l’application Desktop TikTok for Developers avant de connecter le compte.</div>
+                </div>
+                <div class="field">
+                    <label>Meta / Facebook — App ID</label>
+                    <input type="text" id="facebook_app_id" value="{{ config.facebook_app_id or '' }}" placeholder="App ID Meta">
+                </div>
+                <div class="field">
+                    <label>Meta / Facebook — App Secret</label>
+                    <input type="password" id="facebook_app_secret" value="" placeholder="{{ 'Configuré — laisse vide pour conserver' if config.facebook_app_secret_configured else 'App Secret Meta' }}" autocomplete="off">
+                </div>
+                <div class="field">
+                    <label>URI de retour Facebook</label>
+                    <input type="text" id="facebook_redirect_uri" value="{{ config.facebook_redirect_uri or '' }}" placeholder="https://nom-du-pc.tailnet.ts.net/api/facebook/oauth/callback">
+                    <div class="hint">Facebook Login for Business exige HTTPS. Active d’abord l’accès privé Tailscale, puis colle ici son URL HTTPS suivie de /api/facebook/oauth/callback.</div>
+                </div>
+                <div class="field">
+                    <label>Clé API OpenAI (optionnel)</label>
+                    <input type="password" id="openai_api_key" value="" placeholder="{{ 'Clé enregistrée — laisse vide pour conserver' if config.openai_api_key_configured else 'sk-...' }}" autocomplete="off">
+                    <div class="hint">Elle reste dans la configuration locale et n’est jamais réaffichée. Laisse vide pour la conserver. La variable système OPENAI_API_KEY est prioritaire.</div>
+                </div>
+                <div class="field">
+                    <label>Clé API ElevenLabs — TTS anglais</label>
+                    <input type="password" id="elevenlabs_api_key" value="" placeholder="Colle une nouvelle clé ElevenLabs" autocomplete="new-password">
+                    <div class="hint">{% if config.elevenlabs_api_key_configured %}✓ Clé ElevenLabs enregistrée. Laisse ce champ vide pour la conserver ou colle une nouvelle clé pour la remplacer.{% else %}Colle ta clé ici puis enregistre. Elle reste uniquement dans la configuration locale et n’est jamais réaffichée.{% endif %}</div>
+                </div>
+                <div class="field">
+                    <label>Voix ElevenLabs par défaut</label>
+                    <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap"><select id="elevenlabsVoiceSource" onchange="chargerVoixElevenLabs()"><option value="mine">Mes voix</option><option value="library">Bibliothèque ElevenLabs</option></select><select id="elevenlabsVoiceLanguage" onchange="chargerVoixElevenLabs()"><option value="">Toutes langues</option><option value="en">Anglais</option><option value="fr">Français</option></select><select id="elevenlabsVoiceGender" onchange="chargerVoixElevenLabs()"><option value="">Tous genres</option><option value="female">Femme</option><option value="male">Homme</option></select><button type="button" class="btn" onclick="chargerVoixElevenLabs()">Actualiser les voix</button></div><select id="elevenlabs_voice_id" style="width:100%;margin-top:.5rem"><option value="{{ config.elevenlabs_voice_id or '' }}">{% if config.elevenlabs_voice_id %}Voix actuelle enregistrée{% else %}Enregistre la clé puis charge les voix{% endif %}</option></select>
+                    <div id="elevenlabsVoiceInfo" class="hint">Choisis une voix dans ta bibliothèque ElevenLabs : nom, genre, accent, style et aperçu sont affichés. L’identifiant est géré automatiquement par StudioIA.</div>
+                </div>
+                <div class="field">
+                    <label>Modèle ElevenLabs</label>
+                    <select id="elevenlabs_model"><option value="eleven_multilingual_v2" {{ 'selected' if (config.elevenlabs_model or 'eleven_multilingual_v2') == 'eleven_multilingual_v2' }}>Eleven Multilingual v2 — stable pour long format</option><option value="eleven_v3" {{ 'selected' if config.elevenlabs_model == 'eleven_v3' }}>Eleven v3 — plus expressif</option></select>
+                </div>
+                <div class="field">
+                    <label>Débit ElevenLabs</label>
+                    <select id="elevenlabs_speed">
+                        <option value="0.78" {{ 'selected' if config.elevenlabs_speed == 0.78 }}>Très lent — méditation</option>
+                        <option value="0.84" {{ 'selected' if (config.elevenlabs_speed or 0.84) == 0.84 }}>Calme — prière avec musique</option>
+                        <option value="0.92" {{ 'selected' if config.elevenlabs_speed == 0.92 }}>Doux — narration posée</option>
+                        <option value="1.00" {{ 'selected' if config.elevenlabs_speed == 1.00 }}>Normal — storytelling</option>
+                    </select>
+                    <div class="hint">Ce réglage est appliqué à l’aperçu et aux futures générations ElevenLabs.</div>
+                    <button type="button" class="btn" style="margin-top:.5rem" onclick="ecouterApercuElevenLabs()">▶ Pré-écouter avec ce débit</button>
+                    <div id="elevenlabsPreviewInfo" class="hint"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Audio</h3>
+
+                <div class="field">
+                    <label>Moteur TTS</label>
+                    <select id="tts_engine">
+                        <option value="xtts" {{ 'selected' if config.tts_engine == 'xtts' else '' }}>XTTS (local)</option>
+                        <option value="edge" {{ 'selected' if config.tts_engine == 'edge' else '' }}>Edge TTS (en ligne)</option>
+                    </select>
+                </div>
+
+                <div class="field" style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:1rem;">
+                    <div>
+                        <label>Volume voix</label>
+                        <input type="number" step="0.05" min="0" max="2" id="voice_volume" value="{{ config.voice_volume or 1.0 }}">
+                        <small>1,00 = niveau inchangé (0 dB) ; 1,15 ≈ +1,2 dB ; 0,80 ≈ −1,9 dB. La compression douce du mixage régularise aussi les passages forts et faibles.</small>
+                    </div>
+                    <div>
+                        <label>Volume musique</label>
+                        <input type="number" step="0.01" min="0" max="2" id="music_volume" value="{{ config.music_volume or 0.10 }}">
+                    </div>
+                    <div>
+                        <label>Reverb</label>
+                        <input type="number" step="0.05" min="0" max="1" id="reverb_level" value="{{ config.reverb_level or 0.3 }}">
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Sous-titres</h3>
+                <div class="field" style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+                    <div>
+                        <label>Style</label>
+                        <select id="subtitle_style">
+                            <option value="1" {{ 'selected' if config.subtitle_style == '1' else '' }}>Classic</option>
+                            <option value="2" {{ 'selected' if config.subtitle_style == '2' else '' }}>Modern</option>
+                            <option value="3" {{ 'selected' if config.subtitle_style == '3' else '' }}>Minimal</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Taille police</label>
+                        <input type="number" step="0.5" min="8" max="24" id="subtitle_size" value="{{ config.subtitle_size or 12 }}">
+                    </div>
+                    <div>
+                        <label>Animation</label>
+                        <select id="subtitle_motion">
+                            <option value="float" {{ 'selected' if (config.subtitle_motion or 'float') == 'float' else '' }}>Entrée douce et légère</option>
+                            <option value="static" {{ 'selected' if config.subtitle_motion == 'static' else '' }}>Fixe</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:flex; gap:1rem; align-items:center; margin-top:1rem;">
+                <button type="submit" class="btn btn-success">Enregistrer</button>
+                <span id="saveMsg">Enregistre !</span>
+            </div>
+        </form>
+
+        <div class="card">
+            <h3>Programmation hebdomadaire YouTube</h3>
+            <p style="font-size:0.85rem; color:#94a3b8; margin-bottom:1rem;">
+                Genere des Shorts / videos longues et les publie <b>programmees a l'heure choisie</b>
+                sur la chaine, en boucle sans s'arreter, jusqu'a remplir la periode demandee.
+            </p>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:1rem;">
+                <div class="field">
+                    <label>Jours a couvrir</label>
+                    <input type="number" id="prog_jours" min="1" max="30" value="7">
+                </div>
+                <div class="field">
+                    <label>Shorts / jour</label>
+                    <input type="number" id="prog_shorts_jour" min="0" max="10" value="2">
+                </div>
+                <div class="field">
+                    <label>Longs / semaine</label>
+                    <input type="number" id="prog_longs_semaine" min="0" max="7" value="1">
+                </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+                <div class="field">
+                    <label>Heures des Shorts (ex. 08:00, 18:00)</label>
+                    <input type="text" id="prog_heures" value="08:00, 18:00">
+                </div>
+                <div class="field">
+                    <label>Heure des longues (ex. 19:00)</label>
+                    <input type="text" id="prog_heure_long" value="19:00">
+                </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+                <div class="field">
+                    <label>Duree Short (secondes)</label>
+                    <input type="number" id="prog_duree_short" min="15" max="180" value="60">
+                </div>
+                <div class="field">
+                    <label>Duree longue (minutes)</label>
+                    <input type="number" id="prog_duree_long" min="5" max="120" value="30">
+                </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+                <div class="field">
+                    <label>Voix Shorts</label>
+                    <select id="prog_voix_short">
+                        <option value="1">XTTS - Vwa Gra (FR clone)</option>
+                        <option value="2">XTTS - Vwa Soft (FR clone)</option>
+                        <option value="3">Edge - Henri (FR homme)</option>
+                        <option value="4">Edge - Denise (FR femme)</option>
+                        <option value="8">Edge - Steffan (EN homme)</option>
+                        <option value="23">Hugging Face - Français homme, calme et grave</option>
+                        <option value="24">Hugging Face - Français femme, douce</option>
+                        <option value="25">Hugging Face - English male narrator</option>
+                        <option value="26">Hugging Face - English female narrator</option>
+                    </select>
+                    <div class="hint">XTTS peut prendre du temps sur ce PC ; fallback Edge si echec.</div>
+                </div>
+                <div class="field">
+                    <label>Voix longues</label>
+                    <select id="prog_voix_long">
+                        <option value="1">XTTS - Vwa Gra (FR clone)</option>
+                        <option value="2">XTTS - Vwa Soft (FR clone)</option>
+                        <option value="3">Edge - Henri (FR homme)</option>
+                        <option value="4">Edge - Denise (FR femme)</option>
+                        <option value="8">Edge - Steffan (EN homme)</option>
+                        <option value="23">Hugging Face - Français homme, calme et grave</option>
+                        <option value="24">Hugging Face - Français femme, douce</option>
+                        <option value="25">Hugging Face - English male narrator</option>
+                        <option value="26">Hugging Face - English female narrator</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="field">
+                <label style="display:flex; align-items:center; gap:0.5rem; cursor:pointer;">
+                    <input type="checkbox" id="prog_utiliser_commentaires" checked>
+                    Lire les commentaires YouTube et prier pour les demandes des spectateurs
+                </label>
+                <div class="hint">L'IA analyse les commentaires et integre les prieres/besoins des spectateurs dans les videos.</div>
+            </div>
+            </div>
+
+            <div class="field">
+                <label>Source des sujets</label>
+                <select id="prog_source">
+                    <option value="auto">IA automatique (audit de la chaine)</option>
+                    <option value="liste">Ma liste ci-dessous</option>
+                </select>
+                <div class="hint">Auto = content_planner utilise l'audit de la chaine pour trouver ce qui marche.</div>
+            </div>
+
+            <div class="field">
+                <label>Liste de sujets (un par ligne) — si source = « Ma liste »</label>
+                <textarea id="prog_liste" rows="4" style="width:100%; background:#0f172a; color:#fff; border:1px solid #334155; border-radius:6px; padding:0.5rem; font-size:0.9rem; resize:vertical;"></textarea>
+            </div>
+
+            <div class="field">
+                <label>Type de contenu</label>
+                <select id="prog_type">
+                    <option value="priere">Priere chretienne</option>
+                    <option value="storytelling">Storytelling</option>
+                    <option value="general">General</option>
+                </select>
+            </div>
+
+            <div style="display:flex; gap:1rem; align-items:center; margin-top:0.5rem; flex-wrap:wrap;">
+                <button type="button" class="btn btn-success" id="btnProgStart">Lancer la programmation</button>
+                <button type="button" class="btn btn-danger" id="btnProgStop">Arreter</button>
+                <span id="progBadge" class="badge badge-warn">Inactive</span>
+                <span id="progCount" style="font-size:0.85rem; color:#94a3b8;"></span>
+                <span id="progMsg" style="font-size:0.85rem; color:#94a3b8;"></span>
+            </div>
+
+            <div id="progLog" style="margin-top:0.8rem; font-family:monospace; font-size:0.72rem; color:#94a3b8; max-height:180px; overflow:auto; background:#0f172a; border-radius:6px; padding:0.5rem;"></div>
+        </div>
+
+        <div class="card" id="remoteAccessCard">
+            <h3>Accès depuis mon téléphone</h3>
+            <p class="hint" style="margin-bottom:.8rem;">Utilise Tailscale pour ouvrir Zach Prod depuis ton téléphone, même hors de chez toi. L'accès reste privé : seuls les appareils connectés à ton compte Tailscale peuvent y accéder.</p>
+            <div id="remoteAccessStatus" class="hint" style="margin-bottom:.8rem;">Vérification de Tailscale…</div>
+            <div style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;">
+                <button type="button" class="btn btn-success" id="remoteEnableBtn" onclick="activerAccesMobile()">Activer l’accès mobile privé</button>
+                <button type="button" class="btn" id="remoteDisableBtn" onclick="desactiverAccesMobile()" style="display:none;">Désactiver</button>
+            </div>
+            <div id="remoteAccessUrl" class="hint" style="margin-top:.7rem;"></div>
+        </div>
+
+        <div class="card">
+            <h3>Mises à jour</h3>
+            <p style="font-size:0.85rem; color:#94a3b8; margin-bottom:1rem;">
+                Vérifie si de nouveaux changements sont disponibles sur le dépôt git de StudioIA.
+                <span id="updaterInfo" style="display:block; margin-top:0.4rem; color:#64748b;"></span>
+            </p>
+            <div style="display:flex; gap:1rem; align-items:center; flex-wrap:wrap;">
+                <button type="button" class="btn" id="btnCheckMaj">Vérifier les mises à jour</button>
+                <button type="button" class="btn btn-success" id="btnInstallMaj" style="display:none;">Installer</button>
+                <span id="updaterMsg" style="font-size:0.9rem; color:#94a3b8;"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">Zach Prod — Configuration</div>
+
+    <script>
+        let remoteAccessEnabled = false;
+        function afficherAccesMobile(data) {
+            const status = document.getElementById('remoteAccessStatus');
+            const url = document.getElementById('remoteAccessUrl');
+            const enable = document.getElementById('remoteEnableBtn');
+            const disable = document.getElementById('remoteDisableBtn');
+            remoteAccessEnabled = Boolean(data.enabled);
+            if (data.approval_url) {
+                status.textContent = '⚠️ ' + (data.message || 'Autorisation Tailscale requise.');
+                status.style.color = '#fbbf24';
+                enable.disabled = false;
+                url.innerHTML = 'Ouvre une fois ce lien sur le PC, valide Tailscale Serve, puis clique à nouveau sur Activer : <a href="' + data.approval_url + '" target="_blank" rel="noopener">Autoriser Tailscale Serve</a>';
+                return;
+            }
+            if (!data.installed) {
+                status.textContent = '⚠️ Tailscale n’est pas installé sur ce PC.';
+                status.style.color = '#fbbf24';
+                enable.disabled = true;
+                url.textContent = 'Installe Tailscale sur le PC et sur ton téléphone, puis connecte-les au même compte.';
+                return;
+            }
+            if (!data.connected) {
+                status.textContent = '⚠️ ' + (data.message || 'Connecte Tailscale sur ce PC.');
+                status.style.color = '#fbbf24';
+                enable.disabled = true;
+                url.textContent = 'Après connexion, actualise cette page.';
+                return;
+            }
+            status.textContent = data.enabled ? '✓ Accès mobile privé actif.' : '✓ Tailscale connecté — accès mobile prêt à être activé.';
+            status.style.color = '#34d399';
+            enable.disabled = false;
+            enable.style.display = data.enabled ? 'none' : '';
+            disable.style.display = data.enabled ? '' : 'none';
+            const host = data.device_name ? 'https://' + data.device_name : '';
+            url.innerHTML = data.enabled && host ? 'Ouvre depuis le téléphone : <a href="' + host + '" target="_blank" rel="noopener">' + host + '</a>' : 'Le lien privé sera affiché après activation.';
+        }
+        async function verifierAccesMobile() {
+            try { afficherAccesMobile(await (await fetch('/api/remote/status')).json()); }
+            catch (_) { document.getElementById('remoteAccessStatus').textContent = '⚠️ Impossible de vérifier l’accès mobile.'; }
+        }
+        async function activerAccesMobile() {
+            const btn = document.getElementById('remoteEnableBtn'); btn.disabled = true; btn.textContent = 'Activation…';
+            try { afficherAccesMobile(await (await fetch('/api/remote/enable', {method:'POST'})).json()); }
+            finally { btn.textContent = 'Activer l’accès mobile privé'; }
+        }
+        async function desactiverAccesMobile() {
+            try { afficherAccesMobile(await (await fetch('/api/remote/disable', {method:'POST'})).json()); }
+            catch (_) { document.getElementById('remoteAccessStatus').textContent = '⚠️ Impossible de désactiver l’accès mobile.'; }
+        }
+        document.addEventListener('DOMContentLoaded', verifierAccesMobile);
+
+        // Brouillon de configuration : une actualisation du navigateur ne doit
+        // pas faire perdre les choix encore non enregistrés. On ne mémorise
+        // jamais les secrets (clés API, tokens, client secrets), même dans le
+        // stockage local du navigateur. Les secrets déjà enregistrés restent
+        // eux dans la configuration locale côté serveur.
+        const CONFIG_DRAFT_KEY = 'studioia.config.draft.v1';
+        const CONFIG_SECRET_IDS = new Set([
+            'youtube_api_key', 'pexels_api_key', 'openai_api_key',
+            'elevenlabs_api_key', 'tiktok_client_secret', 'facebook_app_secret'
+        ]);
+        function lireBrouillonConfig(){
+            try { return JSON.parse(sessionStorage.getItem(CONFIG_DRAFT_KEY) || '{}') || {}; }
+            catch (_) { return {}; }
+        }
+        function sauvegarderBrouillonConfig(){
+            const draft = {};
+            document.querySelectorAll('#configForm input, #configForm select, #configForm textarea').forEach(el => {
+                if (!el.id || CONFIG_SECRET_IDS.has(el.id) || el.type === 'password') return;
+                draft[el.id] = el.type === 'checkbox' ? Boolean(el.checked) : el.value;
+            });
+            try { sessionStorage.setItem(CONFIG_DRAFT_KEY, JSON.stringify(draft)); } catch (_) {}
+        }
+        function restaurerBrouillonConfig(){
+            const draft = lireBrouillonConfig();
+            Object.entries(draft).forEach(([id, value]) => {
+                const el = document.getElementById(id);
+                if (!el || CONFIG_SECRET_IDS.has(id) || el.type === 'password') return;
+                if (el.type === 'checkbox') el.checked = Boolean(value);
+                else el.value = String(value ?? '');
+            });
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            restaurerBrouillonConfig();
+            document.getElementById('configForm')?.addEventListener('input', sauvegarderBrouillonConfig);
+            document.getElementById('configForm')?.addEventListener('change', sauvegarderBrouillonConfig);
+        });
+
+        function afficherEtatCle(element, configured, service) {
+            if (!element) return;
+            if (!configured) {
+                element.textContent = 'Clé absente';
+                element.className = 'badge badge-warn';
+                return;
+            }
+            if (service && service.ok === true) {
+                element.textContent = 'Testé OK';
+                element.className = 'badge badge-ok';
+                return;
+            }
+            // Une vérification réseau expirée ou temporairement en panne ne
+            // signifie jamais que la clé a été perdue.
+            element.textContent = 'Clé enregistrée — test en cours';
+            element.className = 'badge badge-warn';
+        }
+
+        function formatGpuTime(seconds) {
+            const total = Math.max(0, Number(seconds || 0));
+            const minutes = Math.floor(total / 60);
+            const remainder = Math.round(total % 60);
+            return `${minutes} min ${String(remainder).padStart(2, '0')} s`;
+        }
+
+        async function refreshHfQuota() {
+            const badge = document.getElementById('hfQuotaStatus');
+            const details = document.getElementById('hfQuotaDetails');
+            const button = document.getElementById('refreshHfQuota');
+            if (!badge || !details || !button) return;
+            button.disabled = true;
+            badge.textContent = 'Lecture…';
+            badge.className = 'badge badge-warn';
+            try {
+                const response = await fetch('/api/huggingface/zero-gpu-quota', {cache: 'no-store'});
+                const quota = await response.json();
+                if (!quota.ok) throw new Error(quota.message || 'Quota indisponible');
+                const reset = quota.resets_at
+                    ? new Date(quota.resets_at).toLocaleString('fr-FR')
+                    : 'après la première utilisation';
+                badge.textContent = 'Quota disponible';
+                badge.className = 'badge badge-ok';
+                details.textContent = `Restant : ${formatGpuTime(quota.remaining_seconds)} sur ${formatGpuTime(quota.base_seconds)}. Utilisé : ${formatGpuTime(quota.used_seconds)}. Réinitialisation : ${reset}.`;
+                if (Number(quota.overquota_used_seconds || 0) > 0) {
+                    details.textContent += ` Dépassement payant utilisé : ${formatGpuTime(quota.overquota_used_seconds)}.`;
+                }
+            } catch (error) {
+                badge.textContent = 'À autoriser / vérifier';
+                badge.className = 'badge badge-warn';
+                details.textContent = error.message || 'Impossible de lire le quota.';
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        document.getElementById('refreshHfQuota').addEventListener('click', refreshHfQuota);
+
+        // L'état de configuration est la source de vérité. Le diagnostic
+        // précédent était seulement un cache et faisait réapparaître à tort
+        // « Non configuré » après une actualisation.
+        document.addEventListener('DOMContentLoaded', async function() {
+            try {
+                const r = await fetch('/api/config/status', {cache:'no-store'});
+                const state = await r.json();
+                if (!state.ok) throw new Error(state.erreur || 'État indisponible');
+                const services = state.services?.services || state.services || {};
+                afficherEtatCle(document.getElementById('youtubeStatus'), state.configured?.youtube, services.youtube);
+                afficherEtatCle(document.getElementById('pexelsStatus'), state.configured?.pexels, services.pexels);
+                if (state.configured?.huggingface) refreshHfQuota();
+            } catch(e) {
+                // Une page de configuration reste utilisable hors connexion;
+                // ne jamais convertir une erreur réseau en « clé absente ».
+                ['youtubeStatus', 'pexelsStatus'].forEach(id => {
+                    const badge = document.getElementById(id);
+                    if (badge) { badge.textContent = 'État à vérifier'; badge.className = 'badge badge-warn'; }
+                });
+            }
+        });
+
+        document.getElementById('configForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const config = {
+                youtube_api_key: document.getElementById('youtube_api_key').value,
+                pexels_api_key: document.getElementById('pexels_api_key').value,
+                tiktok_client_key: document.getElementById('tiktok_client_key').value.trim(),
+                tiktok_client_secret: document.getElementById('tiktok_client_secret').value.trim(),
+                tiktok_redirect_uri: document.getElementById('tiktok_redirect_uri').value.trim(),
+                facebook_app_id: document.getElementById('facebook_app_id').value.trim(),
+                facebook_app_secret: document.getElementById('facebook_app_secret').value.trim(),
+                facebook_redirect_uri: document.getElementById('facebook_redirect_uri').value.trim(),
+                profil_actif: document.getElementById('profil_actif').value,
+                mode: document.getElementById('mode_fonctionnement').value,
+                mode_visuel: document.getElementById('mode_visuel').value,
+                low_resource: document.getElementById('low_resource').value === 'true',
+                tts_engine: document.getElementById('tts_engine').value,
+                voice_volume: parseFloat(document.getElementById('voice_volume').value) || 1.0,
+                music_volume: parseFloat(document.getElementById('music_volume').value) || 0.10,
+                reverb_level: parseFloat(document.getElementById('reverb_level').value) || 0.3,
+                subtitle_style: document.getElementById('subtitle_style').value,
+                subtitle_size: parseFloat(document.getElementById('subtitle_size').value) || 12,
+                subtitle_motion: document.getElementById('subtitle_motion').value,
+                fournisseur_llm: document.getElementById('fournisseur_llm').value,
+                fournisseur_llm_modele: document.getElementById('fournisseur_llm_modele').value.trim() || (document.getElementById('fournisseur_llm').value === 'omniroute' ? 'auto/fast' : (document.getElementById('fournisseur_llm').value === 'openai' ? 'gpt-5.4' : 'mistral')),
+                openai_api_key: document.getElementById('openai_api_key').value.trim()
+                ,huggingface_api_key: document.getElementById('huggingface_api_key').value.trim()
+                ,huggingface_model: document.getElementById('fournisseur_llm').value === 'huggingface' ? document.getElementById('fournisseur_llm_modele').value.trim() : ''
+                ,huggingface_tts_endpoint: document.getElementById('huggingface_tts_endpoint').value.trim()
+                ,huggingface_tts_model: document.getElementById('huggingface_tts_model').value.trim()
+                ,huggingface_tts_voice_description: document.getElementById('huggingface_tts_voice_description').value.trim()
+                ,huggingface_tts_route: document.getElementById('huggingface_tts_route').value
+                ,huggingface_tts_mode: document.getElementById('huggingface_tts_mode').value
+                ,huggingface_image_route: document.getElementById('huggingface_image_route').value
+                ,huggingface_public_image_space_url: document.getElementById('huggingface_public_image_space_url').value.trim()
+                ,huggingface_image_model: document.getElementById('huggingface_image_model').value.trim()
+                ,huggingface_thumbnail_ai_assets_enabled: document.getElementById('thumbnail_ai_assets_enabled').checked
+                ,huggingface_public_image_api_name: document.getElementById('huggingface_public_image_api_name').value.trim()
+                ,huggingface_public_image_retries: Number(document.getElementById('huggingface_public_image_retries').value || 3)
+                ,elevenlabs_api_key: document.getElementById('elevenlabs_api_key').value.trim()
+                ,elevenlabs_voice_id: document.getElementById('elevenlabs_voice_id').value.trim()
+                ,elevenlabs_model: document.getElementById('elevenlabs_model').value
+                ,elevenlabs_speed: parseFloat(document.getElementById('elevenlabs_speed').value) || 0.84
+            };
+
+            try {
+                const r = await fetch('/api/config', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(config)
+                });
+                const data = await r.json();
+
+                const msg = document.getElementById('saveMsg');
+                if (data.ok) {
+                    // Le serveur est maintenant la source de vérité : le
+                    // brouillon n'est plus nécessaire après une sauvegarde.
+                    try { sessionStorage.removeItem(CONFIG_DRAFT_KEY); } catch (_) {}
+                    msg.textContent = 'Configuration enregistree ! Redemarre le diagnostic...';
+                    msg.style.color = '#34d399';
+                    // Relancer le diagnostic
+                    await fetch('/diagnostic/run');
+                    location.reload();
+                } else {
+                    msg.textContent = 'Erreur: ' + (data.erreur || 'inconnue');
+                    msg.style.color = '#f87171';
+                }
+                msg.classList.add('show');
+                setTimeout(() => msg.classList.remove('show'), 3000);
+            } catch(e) {
+                const msg = document.getElementById('saveMsg');
+                msg.textContent = 'Erreur de connexion: ' + e.message;
+                msg.style.color = '#f87171';
+                msg.classList.add('show');
+            }
+        });
+
+        let elevenVoices=[];
+        function echapperHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+        async function chargerVoixElevenLabs(){
+            const select=document.getElementById('elevenlabs_voice_id'), info=document.getElementById('elevenlabsVoiceInfo');
+            info.textContent='Chargement des voix ElevenLabs…';
+            try{
+                const source=document.getElementById('elevenlabsVoiceSource').value;
+                const lang=document.getElementById('elevenlabsVoiceLanguage').value;
+                const gender=document.getElementById('elevenlabsVoiceGender').value;
+                const url=source==='library'?'/api/tts/elevenlabs/library?language='+encodeURIComponent(lang)+'&gender='+encodeURIComponent(gender):'/api/tts/elevenlabs/voices';
+                const data=await (await fetch(url)).json();
+                if(!data.ok) throw new Error(data.erreur||'Impossible de lire les voix');
+                elevenVoices=(data.voices||[]).map(v=>({...v,shared:source==='library'}));
+                // Préserve la voix choisie dans le brouillon à travers un F5,
+                // puis à travers la reconstruction de cette liste asynchrone.
+                const before=lireBrouillonConfig().elevenlabs_voice_id || select.value;
+                select.innerHTML='<option value="">— Choisir une voix —</option>'+elevenVoices.map(v=>`<option value="${echapperHtml(v.id)}">${echapperHtml(v.name)}${v.gender?' · '+echapperHtml(v.gender):''}${v.accent?' · '+echapperHtml(v.accent):''}</option>`).join('');
+                select.value=before;
+                afficherInfoVoixElevenLabs();
+            }catch(e){info.textContent='⚠️ '+e.message+' Enregistre d’abord la clé API puis réessaie.';}
+        }
+        function afficherInfoVoixElevenLabs(){
+            const voice=elevenVoices.find(v=>v.id===document.getElementById('elevenlabs_voice_id').value), info=document.getElementById('elevenlabsVoiceInfo');
+            if(!voice)return;
+            const tags=[voice.gender,voice.accent,voice.language,voice.category].filter(Boolean).join(' · ');
+            const add=voice.shared?'<br><button type="button" class="btn" onclick="ajouterVoixElevenLabs()">Ajouter cette voix à Mes voix</button>':'';
+            info.innerHTML=`<b>${echapperHtml(voice.name)}</b>${tags?' — '+echapperHtml(tags):''}${voice.description?'<br>'+echapperHtml(voice.description):''}${voice.preview_url?'<br><audio controls preload="none" src="'+echapperHtml(voice.preview_url)+'"></audio>':''}${add}`;
+        }
+        async function ecouterApercuElevenLabs(){
+            const voice=document.getElementById('elevenlabs_voice_id').value;
+            const speed=document.getElementById('elevenlabs_speed').value;
+            const selected=elevenVoices.find(v=>v.id===voice)||{};
+            const language=selected.language||document.getElementById('elevenlabsVoiceLanguage').value||'';
+            const info=document.getElementById('elevenlabsPreviewInfo');
+            if(!voice){info.textContent='⚠️ Choisis d’abord une voix.';return;}
+            info.textContent='Préparation de l’aperçu calme…';
+            try{
+                const r=await fetch('/api/tts/elevenlabs/preview?voice_id='+encodeURIComponent(voice)+'&speed='+encodeURIComponent(speed)+'&language='+encodeURIComponent(language));
+                if(!r.ok) throw new Error(await r.text());
+                const blob=await r.blob();
+                const url=URL.createObjectURL(blob);
+                const audio=new Audio(url); audio.onended=()=>URL.revokeObjectURL(url); await audio.play();
+                info.textContent='▶ Aperçu en lecture — ce débit sera utilisé après Enregistrer.';
+            }catch(e){info.textContent='⚠️ '+e.message;}
+        }
+        async function ajouterVoixElevenLabs(){const voice=elevenVoices.find(v=>v.id===document.getElementById('elevenlabs_voice_id').value);if(!voice||!voice.owner_id)return;const info=document.getElementById('elevenlabsVoiceInfo');info.textContent='Ajout de la voix à ton compte ElevenLabs…';try{const d=await(await fetch('/api/tts/elevenlabs/library/add',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({owner_id:voice.owner_id,voice_id:voice.id,name:voice.name})})).json();if(!d.ok)throw new Error(d.erreur||'Ajout refusé');document.getElementById('elevenlabsVoiceSource').value='mine';await chargerVoixElevenLabs();document.getElementById('elevenlabs_voice_id').value=d.voice_id;afficherInfoVoixElevenLabs();}catch(e){info.textContent='⚠️ '+e.message+' La clé doit aussi autoriser l’ajout de voix (voices_write).';}}
+        document.getElementById('elevenlabs_voice_id').addEventListener('change', afficherInfoVoixElevenLabs);
+        // Charge automatiquement les voix après l'ouverture de la page : la
+        // voix enregistrée reste visible et ne peut plus être remplacée par
+        // une option vide après un rafraîchissement.
+        document.addEventListener('DOMContentLoaded', () => chargerVoixElevenLabs());
+    </script>
+    <script>
+        // ===== Mises à jour (git) =====
+        var updaterInstallDispo = false;
+        var updaterDistantHash = '';
+
+        function afficherUpdater(result) {
+            var info = document.getElementById('updaterInfo');
+            var msg = document.getElementById('updaterMsg');
+            var btnInstall = document.getElementById('btnInstallMaj');
+
+            if (!result) {
+                info.textContent = 'Impossible de vérifier les mises à jour.';
+                msg.textContent = '';
+                btnInstall.style.display = 'none';
+                return;
+            }
+            if (result.erreur === 'offline') {
+                info.textContent = 'Hors ligne : impossible de joindre GitHub.';
+                msg.textContent = '';
+                btnInstall.style.display = 'none';
+                updaterInstallDispo = false;
+                return;
+            }
+            if (result.erreur) {
+                info.textContent = 'Erreur : ' + result.erreur;
+                msg.textContent = '';
+                btnInstall.style.display = 'none';
+                updaterInstallDispo = false;
+                return;
+            }
+
+            updaterDistantHash = result.distant_hash || '';
+            if (result.disponible) {
+                info.textContent = result.nb_commits + ' nouveau(x) changement(s) disponible(s).';
+                msg.textContent = 'Une mise à jour est disponible.';
+                btnInstall.style.display = '';
+                updaterInstallDispo = true;
+            } else {
+                info.textContent = 'Vous êtes à jour. Dernière vérif : ' + (result.derniere_verif_maj || '—');
+                msg.textContent = '';
+                btnInstall.style.display = 'none';
+                updaterInstallDispo = false;
+            }
+        }
+
+        document.getElementById('btnCheckMaj').addEventListener('click', async function() {
+            var btn = document.getElementById('btnCheckMaj');
+            var msg = document.getElementById('updaterMsg');
+            btn.disabled = true;
+            msg.textContent = 'Vérification en cours…';
+            try {
+                const r = await fetch('/api/updater/check');
+                const d = await r.json();
+                afficherUpdater(d);
+            } catch(e) {
+                msg.textContent = 'Erreur de connexion : ' + e.message;
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        document.getElementById('btnInstallMaj').addEventListener('click', async function() {
+            var btn = document.getElementById('btnInstallMaj');
+            var msg = document.getElementById('updaterMsg');
+            btn.disabled = true;
+            msg.textContent = 'Installation en cours…';
+            try {
+                const r = await fetch('/api/updater/install', {method: 'POST'});
+                const d = await r.json();
+                if (d.ok) {
+                    msg.textContent = d.message;
+                    document.getElementById('btnInstallMaj').style.display = 'none';
+                    document.getElementById('updaterInfo').textContent = 'Mise à jour installée. Redémarrez StudioIA pour appliquer les changements.';
+                } else {
+                    msg.textContent = 'Échec : ' + (d.message || 'inconnu');
+                }
+            } catch(e) {
+                msg.textContent = 'Erreur de connexion : ' + e.message;
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        // Affiche l'état de la dernière vérification au chargement
+        fetch('/api/updater/check').then(function(r){ return r.json(); }).then(afficherUpdater).catch(function(){});
+    </script>
+    <script>
+        // Stats systeme dans la barre du haut (rafraichi toutes les 2s)
+        function majStatsSysteme() {
+            fetch('/api/system/stats').then(function(r){ return r.json(); }).then(function(d){
+                if (d.cpu === undefined) return;
+                document.getElementById('stCpu').textContent = d.cpu;
+                document.getElementById('stRam').textContent = d.ram_pct;
+                var dsk = document.getElementById('stDisk');
+                dsk.textContent = (d.disque_pct !== null && d.disque_pct !== undefined) ? d.disque_pct : '—';
+                document.getElementById('stGpu').textContent = d.gpu_nom || '—';
+            }).catch(function(){});
+        }
+        setInterval(majStatsSysteme, 2000);
+        majStatsSysteme();
+    </script>
+    <script>
+        // ===== Programmation hebdomadaire YouTube =====
+        var progInit = false;
+
+        function progValeurs() {
+            return {
+                jours: parseInt(document.getElementById('prog_jours').value) || 7,
+                shorts_par_jour: parseInt(document.getElementById('prog_shorts_jour').value) || 0,
+                longs_par_semaine: parseInt(document.getElementById('prog_longs_semaine').value) || 0,
+                heures_publication: document.getElementById('prog_heures').value.split(',').map(function(s){ return s.trim(); }).filter(Boolean),
+                heure_long: document.getElementById('prog_heure_long').value.trim() || '19:00',
+                duree_short_sec: parseInt(document.getElementById('prog_duree_short').value) || 60,
+                duree_long_min: parseInt(document.getElementById('prog_duree_long').value) || 30,
+                source_sujets: document.getElementById('prog_source').value,
+                liste_sujets: document.getElementById('prog_liste').value.split('\n').map(function(s){ return s.trim(); }).filter(Boolean),
+                type_contenu: document.getElementById('prog_type').value,
+                profil_id: 'prayer',
+                tts_voix_short: document.getElementById('prog_voix_short').value,
+                tts_voix_long: document.getElementById('prog_voix_long').value,
+                utiliser_commentaires: document.getElementById('prog_utiliser_commentaires').checked
+            };
+        }
+
+        function progRemplir(cfg) {
+            if (!cfg) return;
+            document.getElementById('prog_jours').value = cfg.jours;
+            document.getElementById('prog_shorts_jour').value = cfg.shorts_par_jour;
+            document.getElementById('prog_longs_semaine').value = cfg.longs_par_semaine;
+            document.getElementById('prog_heures').value = (cfg.heures_publication || []).join(', ');
+            document.getElementById('prog_heure_long').value = cfg.heure_long;
+            document.getElementById('prog_duree_short').value = cfg.duree_short_sec;
+            document.getElementById('prog_duree_long').value = cfg.duree_long_min;
+            document.getElementById('prog_source').value = cfg.source_sujets;
+            document.getElementById('prog_liste').value = (cfg.liste_sujets || []).join('\n');
+            document.getElementById('prog_type').value = cfg.type_contenu || 'priere';
+            if (cfg.tts_voix_short) document.getElementById('prog_voix_short').value = cfg.tts_voix_short;
+            if (cfg.tts_voix_long) document.getElementById('prog_voix_long').value = cfg.tts_voix_long;
+            document.getElementById('prog_utiliser_commentaires').checked = cfg.utiliser_commentaires !== false;
+        }
+
+        function progAfficher(etat) {
+            var badge = document.getElementById('progBadge');
+            var count = document.getElementById('progCount');
+            if (!etat || etat.ok === false) {
+                badge.textContent = 'Erreur';
+                badge.className = 'badge badge-warn';
+                count.textContent = (etat && etat.erreur) || '';
+                return;
+            }
+            var actif = etat.actif || etat.process_running;
+            if (actif) { badge.textContent = 'ACTIVE'; badge.className = 'badge badge-ok'; }
+            else { badge.textContent = 'Inactive'; badge.className = 'badge badge-warn'; }
+
+            if (etat.plan) {
+                count.textContent = (etat.faits || 0) + '/' + etat.total + ' slot(s) faits'
+                    + ((etat.erreurs || 0) ? ' (' + etat.erreurs + ' erreurs)' : '');
+            } else {
+                count.textContent = 'aucun planning';
+            }
+            if (etat.log && etat.log.length) {
+                document.getElementById('progLog').textContent = etat.log.join('\n');
+            }
+        }
+
+        async function progRefresh() {
+            try {
+                var r = await fetch('/api/programmation/status');
+                var d = await r.json();
+                if (d.ok !== false && d.config && !progInit) { progRemplir(d.config); progInit = true; }
+                progAfficher(d);
+            } catch(e) {}
+        }
+
+        document.getElementById('btnProgStart').addEventListener('click', async function() {
+            var msg = document.getElementById('progMsg');
+            var btn = document.getElementById('btnProgStart');
+            btn.disabled = true;
+            msg.textContent = 'Lancement...';
+            try {
+                var r = await fetch('/api/programmation/start', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ programmation: progValeurs() })
+                });
+                var d = await r.json();
+                msg.textContent = d.message || (d.erreur || 'Erreur');
+                msg.style.color = d.ok ? '#34d399' : '#f87171';
+                progRefresh();
+            } catch(e) {
+                msg.textContent = 'Erreur de connexion: ' + e.message;
+                msg.style.color = '#f87171';
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        document.getElementById('btnProgStop').addEventListener('click', async function() {
+            var msg = document.getElementById('progMsg');
+            try {
+                var r = await fetch('/api/programmation/stop', {method: 'POST'});
+                var d = await r.json();
+                msg.textContent = d.message || (d.erreur || 'Erreur');
+                msg.style.color = d.ok ? '#fb923c' : '#f87171';
+            } catch(e) {
+                msg.textContent = 'Erreur de connexion: ' + e.message;
+                msg.style.color = '#f87171';
+            }
+        });
+
+        setInterval(progRefresh, 10000);
+        progRefresh();
+    </script>
+</body>
+</html>
+

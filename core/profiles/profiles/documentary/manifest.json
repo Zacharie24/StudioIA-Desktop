@@ -1,0 +1,12 @@
+{
+  "id": "documentary",
+  "name": "Documentaire",
+  "description": "Narration documentaire factuelle, chronologique et visuelle",
+  "version": "1.0.0",
+  "type": "contenu",
+  "langue": "multilingue",
+  "niche": "documentaire",
+  "tags": ["documentaire", "histoire", "science", "culture"],
+  "regles_incluses": ["regles_generales", "regles_documentaire", "mots_a_eviter"],
+  "parametres_defaut": {"ton": "documentaire", "mode_visuel_conseille": "mix", "musique_style": "cinematique_discret"}
+}

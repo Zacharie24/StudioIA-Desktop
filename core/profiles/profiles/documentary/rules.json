@@ -1,0 +1,23 @@
+{
+  "regles_generales": [
+    "Adopter une narration précise, sobre et visuelle",
+    "Conserver une chronologie compréhensible",
+    "Séparer les faits établis des interprétations",
+    "Ne jamais inventer de témoin, d'archive, de citation ou de date"
+  ],
+  "regles_documentaire": [
+    "Décrire les lieux, événements et protagonistes avec cohérence",
+    "Donner le contexte avant les conséquences",
+    "Utiliser des transitions temporelles explicites",
+    "Prévoir des scènes illustrables avec des médias dont la provenance est enregistrée"
+  ],
+  "mots_a_eviter": ["la vérité que l'on vous cache", "preuve irréfutable"],
+  "type_contenu": "documentary",
+  "structure_script": {
+    "ouverture": "Image ou question documentaire forte",
+    "contexte": "Époque, lieu et protagonistes",
+    "developpement": "Événements ou idées dans un ordre vérifiable",
+    "analyse": "Explication des causes, conséquences et limites",
+    "conclusion": "Synthèse factuelle et ouverture pertinente"
+  }
+}

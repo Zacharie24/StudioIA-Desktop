@@ -1,0 +1,6 @@
+{
+  "structure": ["situation", "petit_probleme_sans_danger", "entraide", "resolution_rassurante"],
+  "required": ["personnage original coherent", "vocabulaire simple", "fin positive"],
+  "forbidden": ["franchises ou personnages proteges", "violence", "peur intense", "mort", "humiliation", "publicite", "appel a s'abonner"],
+  "visual_guidance": ["illustrations ou clips originaux doux", "couleurs calmes", "personnages coherents", "aucune franchise reconnaissable"]
+}

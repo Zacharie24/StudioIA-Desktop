@@ -1,0 +1,22 @@
+{
+  "regles_generales": [
+    "Présenter les idées du simple vers le complexe",
+    "Définir les termes indispensables avec des mots accessibles",
+    "Utiliser des exemples concrets",
+    "Ne pas confondre corrélation, opinion et preuve"
+  ],
+  "regles_pedagogiques": [
+    "Répondre à une question centrale clairement formulée",
+    "Relier chaque section à la précédente",
+    "Signaler les limites et incertitudes importantes",
+    "Ne jamais inventer de source, de spécialiste ou de statistique"
+  ],
+  "mots_a_eviter": ["évidemment", "comme chacun le sait", "croyez-moi"],
+  "type_contenu": "educational",
+  "structure_script": {
+    "question": "Question précise à laquelle la vidéo répond",
+    "contexte": "Pourquoi cette question est importante",
+    "explication": "Étapes logiques accompagnées d'exemples",
+    "synthese": "Réponse finale et points essentiels"
+  }
+}

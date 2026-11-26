@@ -1,0 +1,22 @@
+{
+  "regles_generales": [
+    "Commencer par le fait le plus étonnant",
+    "Employer des phrases courtes et concrètes",
+    "Expliquer pourquoi le fait est intéressant",
+    "Ne jamais inventer un chiffre, une date, une citation ou une source"
+  ],
+  "regles_factuelles": [
+    "Distinguer clairement le fait vérifié de l'hypothèse ou de l'anecdote",
+    "Retirer tout fait impossible à vérifier plutôt que le présenter comme certain",
+    "Éviter les superlatifs absolus sans preuve",
+    "Un Short développe un petit nombre de faits liés, jamais une liste confuse"
+  ],
+  "mots_a_eviter": ["tout le monde sait", "c'est scientifiquement prouvé"],
+  "type_contenu": "fun_facts",
+  "structure_script": {
+    "accroche": "Fait surprenant formulé clairement",
+    "contexte": "Information nécessaire pour le comprendre",
+    "explication": "Mécanisme, origine ou conséquence",
+    "conclusion": "Dernier détail mémorable sans fausse promesse"
+  }
+}

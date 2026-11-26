@@ -1,0 +1,40 @@
+:root { --zp-bg:#08111f; --zp-surface:rgba(15,27,48,.78); --zp-line:rgba(148,163,184,.18); --zp-text:#e8eef9; --zp-muted:#9aaac2; --zp-blue:#62a7ff; --zp-violet:#8b7dff; --zp-green:#42d3a2; }
+* { box-sizing:border-box; }
+body { min-height:100vh; color:var(--zp-text)!important; background-color:var(--zp-bg)!important; background-size:cover!important; background-position:center!important; background-attachment:fixed!important; }
+body::before { content:''; position:fixed; inset:0; pointer-events:none; z-index:0; background:linear-gradient(115deg,rgba(4,9,19,.88),rgba(4,9,19,.62) 48%,rgba(4,9,19,.86)),linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px); background-size:auto,32px 32px,32px 32px; }
+/* Chaque espace possède une vraie image locale, assombrie pour préserver la lisibilité. */
+.page-dashboard { background-image:url('/static/backgrounds/zacharie-mountain-emblem.png')!important; background-position:center 25%!important; }
+.page-automation { background-image:url('/static/backgrounds/gaming-setup.png')!important; }
+.page-edition { background-image:url('/static/backgrounds/ninja-moon.png')!important; }
+.page-youtube { background-image:url('/static/backgrounds/night-mountains.png')!important; background-position:center 35%!important; }
+.page-audit { background-image:url('/static/backgrounds/ninja-moon.png')!important; background-position:center 35%!important; }
+.page-apprentissage { background-image:url('/static/backgrounds/night-mountains.png')!important; background-position:center 65%!important; }
+.page-config,.page-human-touch { background-image:url('/static/backgrounds/gaming-setup.png')!important; background-position:center 60%!important; }
+.page-atelier { background-image:url('/static/backgrounds/night-mountains.png')!important; background-position:center 45%!important; }
+.page-atelier::before { background:linear-gradient(115deg,rgba(4,9,19,.94),rgba(4,9,19,.82) 48%,rgba(4,9,19,.94)),linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px); opacity:1; }
+.page-atelier .card { background:rgba(12,23,40,.86)!important; border-color:rgba(148,163,184,.14)!important; box-shadow:0 10px 26px rgba(0,0,0,.18); }
+.page-atelier .status-item { background:rgba(18,32,52,.72)!important; border-color:rgba(148,163,184,.12)!important; }
+.page-atelier h2,.page-atelier h3 { color:#dbe7f7!important; }
+.page-atelier .sub { color:#9aaac2!important; }
+.navbar,.container,.footer { position:relative; z-index:1; }
+.navbar { position:sticky; top:0; z-index:100; min-height:72px; padding:12px clamp(16px,3vw,42px)!important; gap:8px 12px!important; flex-wrap:wrap; background:rgba(8,17,31,.78)!important; backdrop-filter:blur(18px); border-bottom:1px solid var(--zp-line)!important; box-shadow:0 8px 28px rgba(0,0,0,.18); }
+.navbar h1 { display:flex; align-items:center; gap:9px; margin-right:14px; color:#fff!important; font-size:1.08rem!important; letter-spacing:.02em; }
+.navbar h1::before { content:''; display:block; width:32px; height:32px; border-radius:10px; background:url('/static/zach-prod-logo.svg') center/cover no-repeat; box-shadow:0 5px 18px rgba(98,167,255,.3); }
+.navbar a { color:var(--zp-muted)!important; padding:.55rem .72rem!important; border-radius:9px!important; transition:background .18s ease,color .18s ease,transform .18s ease; }
+.navbar a:hover { color:#fff!important; background:rgba(148,163,184,.12)!important; transform:translateY(-1px); }
+.navbar a.active { color:#fff!important; background:linear-gradient(135deg,rgba(98,167,255,.24),rgba(139,125,255,.21))!important; box-shadow:inset 0 0 0 1px rgba(143,190,255,.2); }
+.container { max-width:1240px!important; padding:clamp(18px,3vw,38px)!important; }
+.card,.status-item,.projet-row,.suggestions li { background:var(--zp-surface)!important; border:1px solid var(--zp-line)!important; border-radius:14px!important; box-shadow:0 14px 35px rgba(0,0,0,.16); }
+.card { padding:clamp(18px,2.4vw,28px)!important; }
+.card:hover { border-color:rgba(98,167,255,.3)!important; }
+input[type=text],input[type=number],input[type=password],select,textarea { background:rgba(3,10,22,.62)!important; border:1px solid rgba(148,163,184,.25)!important; color:var(--zp-text)!important; border-radius:10px!important; padding:.68rem .78rem!important; }
+input:focus,select:focus,textarea:focus { outline:none; border-color:var(--zp-blue)!important; box-shadow:0 0 0 3px rgba(98,167,255,.15); }
+.btn { border-radius:10px!important; font-weight:650!important; letter-spacing:.01em; box-shadow:0 7px 17px rgba(0,0,0,.18); transition:transform .16s ease,filter .16s ease!important; }
+.btn:hover { transform:translateY(-1px); filter:brightness(1.08); }
+.btn:active { transform:translateY(0); }
+.btn-primary { background:linear-gradient(135deg,#4b97f5,#7469e8)!important; }.btn-success { background:linear-gradient(135deg,#22b987,#31cda0)!important; }.btn-secondary { background:rgba(71,85,105,.82)!important; }
+.progress-wrap { overflow:hidden; border:1px solid var(--zp-line)!important; background:rgba(3,10,22,.65)!important; border-radius:999px!important; }.progress-fill { background:linear-gradient(90deg,#5ba6ff,#8b7dff,#42d3a2)!important; }
+table { overflow:hidden; border-radius:12px; } th { color:#aebdd2!important; } tr:hover { background:rgba(98,167,255,.06)!important; }.footer { color:#71839d!important; }
+::-webkit-scrollbar { width:10px; } ::-webkit-scrollbar-thumb { background:#33445f; border-radius:20px; } ::-webkit-scrollbar-track { background:#0a1322; }
+@media (max-width:850px) { .navbar { position:relative; }.navbar > div[style*="margin-left:auto"] { width:100%; margin-left:0!important; order:3; overflow:auto; }.navbar h1 { width:100%; }.navbar a { font-size:.8rem!important; }.row { gap:.6rem!important; } }
+@media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; scroll-behavior:auto!important; } }

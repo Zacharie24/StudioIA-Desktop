@@ -1,0 +1,16 @@
+{
+  "id": "storytelling",
+  "name": "Storytelling",
+  "description": "Récits immersifs avec personnages, scènes, tension et résolution",
+  "version": "1.0.0",
+  "type": "contenu",
+  "langue": "multilingue",
+  "niche": "recit",
+  "tags": ["histoire", "récit", "personnages", "narration"],
+  "regles_incluses": ["regles_generales", "regles_storytelling", "mots_a_eviter", "regles_grammaire"],
+  "parametres_defaut": {
+    "ton": "immersif",
+    "mode_visuel_conseille": "mix",
+    "musique_style": "cinematique"
+  }
+}

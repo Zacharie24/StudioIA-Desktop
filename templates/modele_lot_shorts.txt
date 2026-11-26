@@ -1,0 +1,14 @@
+[SHORT 1]
+TITRE: Écris ici le titre YouTube du premier Short
+SCRIPT:
+Écris ou colle ici le script complet du premier Short. Le texte peut contenir plusieurs paragraphes.
+
+[SHORT 2]
+TITRE: Écris ici le titre YouTube du deuxième Short
+SCRIPT:
+Écris ou colle ici le script complet du deuxième Short. Répète ce bloc pour chaque Short supplémentaire.
+
+[SHORT 3]
+TITRE: Écris ici le titre YouTube du troisième Short
+SCRIPT:
+Écris ou colle ici le script complet du troisième Short. Tu peux supprimer ce bloc si tu ne veux que deux Shorts.

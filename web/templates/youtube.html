@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Zach Prod — Analyse YouTube</title>
+    <link rel="stylesheet" href="/static/zach-prod.css?v=20260827-bg">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #0f172a; color: #e2e8f0; }
+        .navbar { background: #1e293b; padding: 1rem 2rem; display: flex; align-items: center; gap: 2rem; border-bottom: 1px solid #334155; }
+        .navbar h1 { color: #3b82f6; font-size: 1.3rem; }
+        .navbar a { color: #94a3b8; text-decoration: none; font-size: 0.9rem; padding: 0.3rem 0.8rem; border-radius: 4px; }
+        .navbar a:hover { color: #fff; background: #334155; }
+        .navbar a.active { color: #3b82f6; background: #1e3a5f; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 2rem; }
+        .search-box { display: flex; gap: 0.5rem; margin-bottom: 2rem; }
+        .search-box input { flex: 1; padding: 0.7rem; border-radius: 6px; border: 1px solid #334155; background: #1e293b; color: #fff; font-size: 0.95rem; }
+        .search-box input:focus { outline: none; border-color: #3b82f6; }
+        .search-box button { padding: 0.7rem 1.5rem; background: #3b82f6; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 0.9rem; }
+        .search-box button:hover { background: #2563eb; }
+        .card { background: #1e293b; border-radius: 8px; padding: 1.5rem; margin-bottom: 1rem; border: 1px solid #334155; }
+        .card h3 { color: #94a3b8; font-size: 0.8rem; text-transform: uppercase; margin-bottom: 0.5rem; }
+        .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.8rem; margin-bottom: 1rem; }
+        .stat-item { background: #0f172a; padding: 1rem; border-radius: 6px; text-align: center; }
+        .stat-item .value { font-size: 1.5rem; font-weight: bold; color: #f1f5f9; }
+        .stat-item .label { font-size: 0.75rem; color: #64748b; margin-top: 0.2rem; }
+        .stat-item .trend { font-size: 0.8rem; margin-top: 0.3rem; }
+        .trend-up { color: #34d399; }
+        .trend-down { color: #f87171; }
+        .trend-stable { color: #fbbf24; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 0.6rem 0.8rem; text-align: left; font-size: 0.85rem; border-bottom: 1px solid #334155; }
+        th { color: #64748b; font-weight: 600; font-size: 0.75rem; text-transform: uppercase; }
+        tr:hover { background: #0f172a; }
+        .badge { font-size: 0.7rem; padding: 0.2rem 0.5rem; border-radius: 4px; }
+        .badge-ok { background: #064e3b; color: #34d399; }
+        .badge-warn { background: #451a03; color: #fb923c; }
+        .footer { text-align: center; padding: 2rem; color: #475569; font-size: 0.8rem; }
+        .error { color: #f87171; padding: 1rem; background: #450a0a; border-radius: 6px; margin-bottom: 1rem; }
+        .loading { color: #94a3b8; text-align: center; padding: 2rem; }
+        .library-toolbar { display:flex; gap:.7rem; align-items:center; flex-wrap:wrap; margin-bottom:1rem; }
+        .library-toolbar button { padding:.55rem .85rem; border-radius:6px; border:1px solid #475569; background:#0f172a; color:#e2e8f0; cursor:pointer; }
+        .library-toolbar button.primary { background:#2563eb; border-color:#2563eb; color:#fff; }
+        .library-toolbar button.danger { background:#7f1d1d; border-color:#b91c1c; color:#fff; }
+        .library-toolbar button:disabled { opacity:.55; cursor:not-allowed; }
+        .library-note { color:#94a3b8; font-size:.8rem; line-height:1.5; }
+        .video-title { max-width:300px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .review-reasons { color:#fbbf24; font-size:.75rem; margin-top:.25rem; }
+        .action-ok { color:#34d399; } .action-watch { color:#fbbf24; } .action-review { color:#fb923c; }
+        #resultats { display: none; }
+    </style>
+    <link rel="stylesheet" href="/static/zach-motion.css?v=3">
+    <script defer src="/static/zach-motion.js?v=3"></script>
+    <link rel="stylesheet" href="/static/zach-app-shell.css?v=20261020">
+    <script defer src="/static/zach-app-shell.js?v=20261020"></script>
+</head>
+<body class="page-youtube">
+    <nav class="navbar">
+        <h1>Zach Prod</h1>
+        <a href="/">Dashboard</a>
+        <a href="/automation">Automation</a>
+        <a href="/edition">Edition</a>
+        <a href="/channels">Chaînes</a>
+        <a href="/youtube" class="active">YouTube</a>
+        <a href="/audit">Audit</a>
+        <a href="/human-touch">Touche humaine</a>
+        <a href="/apprentissage">Apprentissage</a>
+        <a href="/config">Configuration</a>
+        <div style="margin-left:auto; display:flex; gap:1.1rem; align-items:center; font-size:0.8rem; color:#94a3b8; white-space:nowrap;" title="Etat du PC">
+            <span>CPU <b id="stCpu" style="color:#e2e8f0;">-</b>%</span>
+            <span>RAM <b id="stRam" style="color:#e2e8f0;">-</b>%</span>
+            <span>DISK <b id="stDisk" style="color:#e2e8f0;">-</b>%</span>
+            <span>GPU <b id="stGpu" style="color:#e2e8f0;">-</b></span>
+        </div>
+    </nav>
+    <div class="container">
+        <h2 style="margin-bottom:1rem;">Analyse YouTube</h2>
+        <p style="color:#64748b; margin-bottom:1.5rem; font-size:0.9rem;">
+            Analyse les performances de n'importe quelle chaîne YouTube.
+            Nécessite une clé API YouTube configurée dans config.json.
+        </p>
+
+        <div class="search-box">
+            <input type="text" id="channelInput" placeholder="Nom de la chaîne YouTube (ex: StudioIA)" onkeydown="if(event.key==='Enter')analyze()">
+            <button onclick="analyze()" id="analyzeBtn">Analyser</button>
+        </div>
+
+        <div id="loading" class="loading" style="display:none;">Analyse en cours...</div>
+        <div id="error" class="error" style="display:none;"></div>
+
+        <div id="resultats">
+            <div class="card">
+                <h3>Chaîne</h3>
+                <h2 id="channelName" style="margin-top:0.3rem;"></h2>
+            </div>
+
+            <div class="stat-grid">
+                <div class="stat-item">
+                    <div class="value" id="statAbonnes">-</div>
+                    <div class="label">Abonnés</div>
+                </div>
+                <div class="stat-item">
+                    <div class="value" id="statVues">-</div>
+                    <div class="label">Vues totales</div>
+                </div>
+                <div class="stat-item">
+                    <div class="value" id="statVideos">-</div>
+                    <div class="label">Vidéos</div>
+                </div>
+                <div class="stat-item">
+                    <div class="value" id="moyVues">-</div>
+                    <div class="label">Moy. vues/vidéo</div>
+                </div>
+                <div class="stat-item">
+                    <div class="value" id="moyEngagement">-</div>
+                    <div class="label">Engagement %</div>
+                </div>
+                <div class="stat-item">
+                    <div class="value" id="tendance">-</div>
+                    <div class="label">Tendance</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Top 10 dernières vidéos</h3>
+                <table>
+                    <thead><tr><th>Titre</th><th>Vues</th><th>Likes</th><th>Commentaires</th><th>Engagement</th></tr></thead>
+                    <tbody id="videosTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top:1rem;">
+            <h3>Bibliothèque de ma chaîne</h3>
+            <label for="youtubeAccountSelect" class="library-note">Compte YouTube connecté</label>
+            <select id="youtubeAccountSelect" onchange="setActiveFromYoutubePage()" style="margin:.4rem 0 1rem;max-width:420px;"></select>
+            <p class="library-note" style="margin: .4rem 0 1rem;">Connecte ta chaîne avec OAuth, puis charge les vidéos. Les recommandations sont des signaux à examiner : Zach Prod ne sélectionne ni ne supprime rien automatiquement.</p>
+            <div class="library-toolbar">
+                <button class="primary" id="libraryLoadBtn" onclick="loadLibrary()">Charger ma bibliothèque</button>
+                <select id="libraryLimit" onchange="loadLibrary()" aria-label="Période de bibliothèque">
+                    <option value="500">Toute la chaîne (max. 500 vidéos)</option>
+                    <option value="100">100 dernières vidéos</option>
+                </select>
+                <span id="librarySummary" class="library-note"></span>
+                <label for="libraryFormat">Format</label>
+                <select id="libraryFormat" onchange="filterLibraryFormat()">
+                    <option value="all">Toutes les vidéos</option>
+                    <option value="short">Shorts</option>
+                    <option value="long">Vidéos longues / classiques</option>
+                    <option value="unknown">Format indéterminé</option>
+                </select>
+                <span id="libraryFormatCount" class="library-note"></span>
+            </div>
+            <p class="library-note">Format estimé à partir de la durée et des dimensions disponibles, pas un statut Shorts officiel de YouTube. Changer de filtre efface la sélection.</p>
+            <div id="libraryError" class="error" style="display:none;"></div>
+            <div id="libraryContent" style="display:none;">
+                <div class="library-toolbar">
+                    <button onclick="changeSelectedPrivacy('private')" id="privateBtn">Passer en privé</button>
+                    <button onclick="changeSelectedPrivacy('unlisted')" id="unlistedBtn">Ne plus répertorier</button>
+                    <button onclick="selectTitleReviewCandidates()">Sélectionner titres à revoir</button>
+                    <button onclick="renameSelected()" id="renameBtn">Appliquer les titres proposés…</button>
+                    <button class="danger" onclick="deleteSelected()" id="deleteBtn">Supprimer définitivement…</button>
+                    <span class="library-note">Conseil : passe d'abord une vidéo en privé et vérifie le résultat avant toute suppression.</span>
+                </div>
+                <div style="overflow-x:auto;">
+                    <table>
+                        <thead><tr><th><input type="checkbox" id="selectAllVideos" onchange="toggleAllVideos(this.checked)" aria-label="Tout sélectionner"></th><th>Vidéo</th><th>Publication</th><th>Vues</th><th>Engagement</th><th>Visibilité</th><th>Décision proposée</th></tr></thead>
+                        <tbody id="libraryTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top:1rem;">
+            <h3>Configuration requise</h3>
+            <div id="configStatus" style="font-size:0.85rem; color:#94a3b8; margin-top:0.5rem;">
+                <p>Chargement du statut...</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Upload YouTube (OAuth)</h3>
+            <div id="oauthStatus" style="font-size:0.85rem; color:#94a3b8; margin-top:0.5rem;">
+                <p>Chargement...</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">Zach Prod — Analyse YouTube via API Data v3</div>
+
+    <script>
+        async function analyze() {
+            const channel = document.getElementById('channelInput').value.trim();
+            if (!channel) return;
+
+            document.getElementById('error').style.display = 'none';
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('resultats').style.display = 'none';
+            document.getElementById('analyzeBtn').disabled = true;
+
+            try {
+                const r = await fetch('/youtube/analyze?channel=' + encodeURIComponent(channel));
+                const data = await r.json();
+
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('analyzeBtn').disabled = false;
+
+                if (data.erreur) {
+                    document.getElementById('error').textContent = data.erreur;
+                    document.getElementById('error').style.display = 'block';
+                    return;
+                }
+
+                // Afficher les résultats
+                document.getElementById('channelName').textContent = data.chaine.titre;
+                document.getElementById('statAbonnes').textContent = formatNumber(data.chaine.abonnes);
+                document.getElementById('statVues').textContent = formatNumber(data.chaine.vues_total);
+                document.getElementById('statVideos').textContent = data.chaine.videos_total;
+                document.getElementById('moyVues').textContent = formatNumber(data.moyennes.vues);
+                document.getElementById('moyEngagement').textContent = data.moyennes.engagement_pct + '%';
+
+                const tendance = document.getElementById('tendance');
+                const trendMap = {
+                    'hausse': '📈 En hausse',
+                    'baisse': '📉 En baisse',
+                    'stable': '➡️ Stable',
+                    'donnees_insuffisantes': '❓ Insuffisant'
+                };
+                tendance.textContent = trendMap[data.tendance] || data.tendance;
+
+                // Tableau des vidéos
+                const tbody = document.getElementById('videosTable');
+                tbody.innerHTML = '';
+                (data.videos || []).forEach(v => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${v.titre.substring(0, 50)}</td>
+                        <td>${formatNumber(v.vues)}</td>
+                        <td>${formatNumber(v.likes)}</td>
+                        <td>${v.commentaires}</td>
+                        <td>${v.engagement}%</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+                document.getElementById('resultats').style.display = 'block';
+
+            } catch(e) {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('analyzeBtn').disabled = false;
+                document.getElementById('error').textContent = 'Erreur de connexion: ' + e.message;
+                document.getElementById('error').style.display = 'block';
+            }
+        }
+
+        function formatNumber(n) {
+            if (n >= 1000000) return (n/1000000).toFixed(1) + 'M';
+            if (n >= 1000) return (n/1000).toFixed(1) + 'k';
+            return n;
+        }
+
+        let libraryVideos = [];
+        function filterLibraryFormat() {
+            const kind = document.getElementById('libraryFormat').value;
+            let count = 0;
+            document.querySelectorAll('#libraryTable tr').forEach(row => {
+                const show = kind === 'all' || row.dataset.format === kind;
+                row.hidden = !show;
+                const box = row.querySelector('.library-video');
+                if (box) { box.checked = false; box.disabled = !show; }
+                if (show) count++;
+            });
+            document.getElementById('selectAllVideos').checked = false;
+            document.getElementById('libraryFormatCount').textContent = count + ' vidéo(s) affichée(s)';
+        }
+        function libraryDuration(seconds) {
+            if (!seconds) return 'Durée inconnue';
+            const s = Math.round(seconds);
+            return (s >= 3600 ? Math.floor(s/3600) + ':' : '') + String(Math.floor(s/60)%60).padStart(2,'0') + ':' + String(s%60).padStart(2,'0');
+        }
+        function escapeHtml(value) {
+            const el = document.createElement('div');
+            el.textContent = String(value || '');
+            return el.innerHTML;
+        }
+        function selectedVideoIds() {
+            return Array.from(document.querySelectorAll('.library-video:checked:not(:disabled)')).map(el => el.value);
+        }
+        function toggleAllVideos(checked) {
+            document.querySelectorAll('.library-video:not(:disabled)').forEach(el => el.checked = checked);
+        }
+        function libraryActionClass(action) {
+            return action === 'revoir' ? 'action-review' : action === 'surveiller' ? 'action-watch' : 'action-ok';
+        }
+        function formatAge(days) {
+            if (days === null || days === undefined) return '—';
+            return days < 30 ? days + ' j' : Math.round(days / 30) + ' mois';
+        }
+        async function loadLibrary() {
+            const error = document.getElementById('libraryError');
+            const button = document.getElementById('libraryLoadBtn');
+            error.style.display = 'none';
+            button.disabled = true;
+            button.textContent = 'Chargement…';
+            try {
+                const limit = document.getElementById('libraryLimit').value || '500';
+                const response = await fetch('/api/youtube/library?limit=' + encodeURIComponent(limit) + '&account_id=' + encodeURIComponent(selectedYoutubeAccount()));
+                const data = await response.json();
+                if (!data.ok) throw new Error(data.erreur || 'Lecture impossible');
+                libraryVideos = data.videos || [];
+                const summary = data.summary || {};
+                const titleAudit = data.title_audit || {};
+                document.getElementById('librarySummary').textContent = `${data.channel.title} · ${formatNumber(data.channel.subscribers)} abonnés · ${summary.listed || 0} vidéos chargées · ${titleAudit.duplicate_groups?.length || 0} groupe(s) de doublons · ${titleAudit.videos_with_issues || 0} titre(s) à vérifier`;
+                const table = document.getElementById('libraryTable');
+                table.innerHTML = libraryVideos.map(video => {
+                    const rec = video.recommendation || {};
+                    const titleAnalysis = video.title_analysis || {};
+                    const engagement = video.views ? ((video.likes + video.comments) / video.views * 100).toFixed(1) + '%' : '—';
+                    const reasons = (rec.reasons || []).map(escapeHtml).join(' · ');
+                    const titleIssues = (titleAnalysis.issues || []).map(escapeHtml).join(' · ');
+                    const proposal = titleAnalysis.proposal ? `<input class="library-title-proposal" data-id="${escapeHtml(video.id)}" value="${escapeHtml(titleAnalysis.proposal)}" aria-label="Titre proposé pour ${escapeHtml(video.title)}">` : '';
+                    return `<tr data-format="${escapeHtml(video.video_format || 'unknown')}">
+                      <td><input class="library-video" type="checkbox" value="${escapeHtml(video.id)}" aria-label="Sélectionner ${escapeHtml(video.title)}"></td>
+                      <td><a class="video-title" target="_blank" rel="noopener" href="${escapeHtml(video.url)}" title="${escapeHtml(video.title)}" style="color:#93c5fd;display:block;">${escapeHtml(video.title)}</a>${titleIssues ? `<div class="review-reasons">${titleIssues}</div>` : ''}${proposal}</td>
+                      <td><span class="badge">${escapeHtml(video.format_label || 'Format indéterminé')}</span><br>${libraryDuration(video.duration_seconds)}<br>${formatAge(video.age_days)}</td><td>${formatNumber(video.views)}</td><td>${engagement}</td><td>${escapeHtml(video.privacy)}</td>
+                      <td><span class="${libraryActionClass(rec.action)}">${escapeHtml(rec.label || 'À conserver')}</span>${reasons ? `<div class="review-reasons">${reasons}</div>` : ''}</td>
+                    </tr>`;
+                }).join('');
+                document.getElementById('selectAllVideos').checked = false;
+                document.getElementById('libraryContent').style.display = 'block';
+                filterLibraryFormat();
+            } catch (e) {
+                error.textContent = e.message + ' Vérifie la connexion OAuth de la section ci-dessous.';
+                error.style.display = 'block';
+            } finally {
+                button.disabled = false;
+                button.textContent = 'Actualiser ma bibliothèque';
+            }
+        }
+        async function changeSelectedPrivacy(privacy) {
+            const ids = selectedVideoIds();
+            if (!ids.length) return alert('Sélectionne au moins une vidéo.');
+            const label = privacy === 'private' ? 'privé' : 'non répertorié';
+            const confirmation = prompt(`Tu vas passer ${ids.length} vidéo(s) en ${label}.\n\nPour confirmer, saisis : VISIBILITE ${ids.length}`);
+            if (confirmation === null) return;
+            await executeLibraryAction('/api/youtube/library/privacy', {video_ids: ids, privacy, confirmation, account_id: selectedYoutubeAccount()});
+        }
+        async function deleteSelected() {
+            const ids = selectedVideoIds();
+            if (!ids.length) return alert('Sélectionne au moins une vidéo.');
+            const phrase = `SUPPRIMER ${ids.length} VIDEOS`;
+            const confirmation = prompt(`ATTENTION : cette suppression est irréversible sur YouTube.\n\nLes fichiers locaux de Zach Prod ne sont pas supprimés.\n\nPour confirmer, saisis exactement : ${phrase}`);
+            if (confirmation === null) return;
+            await executeLibraryAction('/api/youtube/library/delete', {video_ids: ids, confirmation, account_id: selectedYoutubeAccount()});
+        }
+        function selectTitleReviewCandidates() {
+            document.querySelectorAll('.library-video').forEach(box => {
+                const video = libraryVideos.find(item => item.id === box.value);
+                box.checked = !box.disabled && Boolean(video?.title_analysis?.issues?.length || video?.title_analysis?.review_candidate);
+            });
+        }
+        async function renameSelected() {
+            const ids = selectedVideoIds();
+            if (!ids.length) return alert('Sélectionne les vidéos dont tu veux modifier le titre.');
+            const updates = ids.map(id => {
+                const input = document.querySelector(`.library-title-proposal[data-id="${CSS.escape(id)}"]`);
+                return input ? {id, title: input.value.trim()} : null;
+            }).filter(Boolean);
+            if (!updates.length) return alert('Aucun titre proposé pour cette sélection. Tu peux sélectionner seulement les lignes ayant une proposition, ou corriger les titres un par un sur YouTube.');
+            const phrase = `RENOMMER ${updates.length} VIDEOS`;
+            const confirmation = prompt(`Les ${updates.length} titres ci-dessous seront remplacés sur la chaîne sélectionnée. Vérifie-les dans les champs de la liste avant de continuer.\n\nSaisis exactement : ${phrase}`);
+            if (confirmation === null) return;
+            await executeLibraryAction('/api/youtube/library/titles', {updates, confirmation, account_id: selectedYoutubeAccount()});
+        }
+        async function executeLibraryAction(url, payload) {
+            try {
+                const response = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+                const data = await response.json();
+                if (!data.ok) throw new Error(data.erreur || 'Action incomplète');
+                alert('Action terminée. La bibliothèque va être actualisée.');
+                await loadLibrary();
+            } catch (e) { alert('Aucune modification confirmée : ' + e.message); }
+        }
+
+        // Check config status on load
+        document.addEventListener('DOMContentLoaded', async function() {
+            try {
+                const r = await fetch('/diagnostic/latest');
+                const diag = await r.json();
+
+                // API Key status
+                const cfgEl = document.getElementById('configStatus');
+                if (diag.etapes) {
+                    const yt = diag.etapes.youtube || {};
+                    if (yt.ok) {
+                        cfgEl.innerHTML = '<p><span class="badge badge-ok">OK</span> API YouTube configuree</p>';
+                    } else {
+                        cfgEl.innerHTML = `
+                            <p style="margin-bottom:0.5rem;"><span class="badge badge-warn">NON CONFIGURE</span> Le module YouTube fonctionne mais necessite une cle API</p>
+                            <p style="margin-top:0.5rem; font-size:0.8rem;">
+                                1. Va sur <a href="https://console.cloud.google.com/" target="_blank" style="color:#3b82f6;">Google Cloud Console</a><br>
+                                2. Crée un projet → active YouTube Data API v3<br>
+                                3. Crée une clé API (gratuit, quota: 10 000 unités/jour)<br>
+                                4. Ajoute-la via <a href="/config" style="color:#3b82f6;">Configuration</a>
+                            </p>`;
+                    }
+                }
+            } catch(e) {}
+
+            // Comptes OAuth séparés : le compte historique reste "default".
+            try {
+                const accounts = await (await fetch('/api/youtube/accounts')).json();
+                const select = document.getElementById('youtubeAccountSelect');
+                select.innerHTML = (accounts.accounts || []).map(a => `<option value="${escapeHtml(a.id)}">${escapeHtml(a.name)}</option>`).join('') || '<option value="">Aucun compte configuré</option>';
+                if (accounts.active_account_id) select.value = accounts.active_account_id;
+            } catch(e) {}
+            await refreshSelectedAccount();
+            // OAuth status
+            /*
+            try {
+                const r = await fetch('/api/youtube/auth-status');
+                const oauth = await r.json();
+                const oauthEl = document.getElementById('oauthStatus');
+
+                if (oauth.configured && oauth.token_valide) {
+                    oauthEl.innerHTML = '<p><span class="badge badge-ok">OK</span> OAuth configure — prete a uploader</p>';
+                } else if (oauth.client_secret_present && oauth.refresh_token_present) {
+                    oauthEl.innerHTML = `
+                        <p style="margin-bottom:0.5rem;"><span class="badge badge-warn">TOKEN EXPIRÉ</span></p>
+                        <p style="font-size:0.8rem;">Un refresh token est présent. StudioIA tentera automatiquement de renouveler l'accès lors de l'actualisation ou de l'upload. Si Google refuse le renouvellement, relance l'authentification OAuth.</p>`;
+                } else if (oauth.client_secret_present) {
+                    oauthEl.innerHTML = `
+                        <p style="margin-bottom:0.5rem;"><span class="badge badge-warn">TOKEN MANQUANT</span></p>
+                        <p style="font-size:0.8rem;">
+                            Le fichier client_secret.json est present. Lance la console pour generer le token:<br>
+                            <code style="background:#0f172a; padding:0.1rem 0.3rem; border-radius:2px;">python -c "from modules.youtube_analyzer.youtube_upload import auth_flow; auth_flow()"</code>
+                        </p>`;
+                } else {
+                    oauthEl.innerHTML = `
+                        <p style="margin-bottom:0.5rem;"><span class="badge badge-warn">NON CONFIGURE</span></p>
+                        <p style="font-size:0.8rem;">
+                            1. Va sur <a href="https://console.cloud.google.com/" target="_blank" style="color:#3b82f6;">Google Cloud Console</a><br>
+                            2. Active YouTube Data API v3<br>
+                            3. Cree un OAuth 2.0 Client ID (type: Desktop app)<br>
+                            4. Telecharge le JSON et place-le dans:<br>
+                            <code style="background:#0f172a; padding:0.1rem 0.3rem; border-radius:2px;">data/youtube_oauth/client_secret.json</code>
+                        </p>`;
+                }
+            } catch(e) {}*/
+        });
+        function selectedYoutubeAccount(){ return document.getElementById('youtubeAccountSelect')?.value || ''; }
+        async function refreshSelectedAccount(){
+            try {
+                const r = await fetch('/api/youtube/auth-status?account_id=' + encodeURIComponent(selectedYoutubeAccount()));
+                const oauth = await r.json(); const el = document.getElementById('oauthStatus');
+                const account = selectedYoutubeAccount() || 'default';
+                if (oauth.configured && oauth.token_valide) el.innerHTML = `<p><span class="badge badge-ok">OK</span> ${escapeHtml(account)} connecté — bibliothèque et upload isolés.</p>`;
+                else if (oauth.client_secret_present) el.innerHTML = `<p><span class="badge badge-warn">CONNEXION REQUISE</span></p><p style="font-size:.8rem">Commande pour ce compte : <code>python -c "from modules.youtube_analyzer.youtube_upload import auth_flow; auth_flow('${escapeHtml(account)}')"</code></p>`;
+                else el.textContent='client_secret.json manquant.';
+            } catch(e) {}
+        }
+        async function setActiveFromYoutubePage(){
+            const account = selectedYoutubeAccount();
+            try {
+                const r = await fetch('/api/youtube/accounts/' + encodeURIComponent(account) + '/active', {method:'POST'});
+                const d = await r.json();
+                if (!d.ok) { alert(d.erreur || 'Impossible de sélectionner ce compte.'); return; }
+            } catch(e) { alert('Impossible de sélectionner ce compte.'); return; }
+            await refreshSelectedAccount();
+            await loadLibrary();
+        }
+    </script>
+    <script>
+        // Stats systeme dans la barre du haut (rafraichi toutes les 2s)
+        function majStatsSysteme() {
+            fetch('/api/system/stats').then(function(r){ return r.json(); }).then(function(d){
+                if (d.cpu === undefined) return;
+                document.getElementById('stCpu').textContent = d.cpu;
+                document.getElementById('stRam').textContent = d.ram_pct;
+                var dsk = document.getElementById('stDisk');
+                dsk.textContent = (d.disque_pct !== null && d.disque_pct !== undefined) ? d.disque_pct : '—';
+                document.getElementById('stGpu').textContent = d.gpu_nom || '—';
+            }).catch(function(){});
+        }
+        setInterval(majStatsSysteme, 2000);
+        majStatsSysteme();
+    </script>
+</body>
+</html>
+

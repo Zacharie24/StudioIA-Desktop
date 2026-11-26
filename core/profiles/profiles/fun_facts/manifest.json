@@ -1,0 +1,12 @@
+{
+  "id": "fun_facts",
+  "name": "Faits étonnants",
+  "description": "Fun facts courts, exacts, surprenants et faciles à comprendre",
+  "version": "1.0.0",
+  "type": "contenu",
+  "langue": "multilingue",
+  "niche": "information",
+  "tags": ["faits", "curiosité", "découverte", "shorts"],
+  "regles_incluses": ["regles_generales", "regles_factuelles", "mots_a_eviter"],
+  "parametres_defaut": {"ton": "curieux", "mode_visuel_conseille": "mix", "musique_style": "leger"}
+}

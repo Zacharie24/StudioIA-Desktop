@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zach Prod — Tableau de bord</title>
+    <link rel="stylesheet" href="/static/zach-prod.css?v=20260827-bg">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #0f172a; color: #e2e8f0;
+            min-height: 100vh;
+        }
+        .navbar {
+            background: #1e293b; padding: 1rem 2rem;
+            display: flex; align-items: center; gap: 2rem;
+            border-bottom: 1px solid #334155;
+        }
+        .navbar h1 { color: #3b82f6; font-size: 1.3rem; }
+        .navbar a {
+            color: #94a3b8; text-decoration: none; font-size: 0.9rem;
+            padding: 0.3rem 0.8rem; border-radius: 4px;
+        }
+        .navbar a:hover { color: #fff; background: #334155; }
+        .navbar a.active { color: #3b82f6; background: #1e3a5f; }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+
+        .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+        .card {
+            background: #1e293b; border-radius: 8px; padding: 1.5rem;
+            border: 1px solid #334155;
+        }
+        .card h3 { font-size: 0.8rem; text-transform: uppercase; color: #64748b; margin-bottom: 0.5rem; }
+        .card .value { font-size: 1.8rem; font-weight: bold; color: #f1f5f9; }
+        .card .sub { font-size: 0.8rem; color: #94a3b8; margin-top: 0.3rem; }
+
+        .section { margin-bottom: 2rem; }
+        .section h2 { font-size: 1.1rem; color: #94a3b8; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid #334155; }
+
+        .status-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.8rem; }
+        .status-item {
+            background: #1e293b; border-radius: 6px; padding: 1rem;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .status-item .label { font-size: 0.85rem; color: #94a3b8; }
+        .status-item .badge {
+            font-size: 0.75rem; padding: 0.2rem 0.6rem; border-radius: 4px;
+            font-weight: 600;
+        }
+        .badge-ok { background: #064e3b; color: #34d399; }
+        .badge-warn { background: #451a03; color: #fb923c; }
+        .badge-err { background: #450a0a; color: #f87171; }
+
+        .projet-row {
+            background: #1e293b; border-radius: 6px; padding: 0.8rem 1rem;
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        .projet-row .sujet { font-size: 0.9rem; }
+        .projet-row .meta { font-size: 0.8rem; color: #64748b; }
+
+        .suggestions { list-style: none; }
+        .suggestions li {
+            padding: 0.5rem 0.8rem; margin-bottom: 0.3rem;
+            background: #1e293b; border-radius: 4px;
+            font-size: 0.85rem; border-left: 3px solid #f97316;
+        }
+
+        .btn {
+            display: inline-block; padding: 0.5rem 1rem; border-radius: 6px;
+            background: #3b82f6; color: #fff; border: none; cursor: pointer;
+            font-size: 0.85rem; text-decoration: none;
+        }
+        .btn:hover { background: #2563eb; }
+        .btn-sm { padding: 0.3rem 0.6rem; font-size: 0.75rem; }
+
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 0.6rem 0.8rem; text-align: left; font-size: 0.85rem; border-bottom: 1px solid #334155; }
+        th { color: #64748b; font-weight: 600; text-transform: uppercase; font-size: 0.75rem; }
+        tr:hover { background: #1e293b; }
+
+        .footer { text-align: center; padding: 2rem; color: #475569; font-size: 0.8rem; }
+    </style>
+    <link rel="stylesheet" href="/static/zach-motion.css?v=3">
+    <script defer src="/static/zach-motion.js?v=3"></script>
+    <link rel="stylesheet" href="/static/zach-app-shell.css?v=20261020">
+    <script defer src="/static/zach-app-shell.js?v=20261020"></script>
+    <script src="/static/pipeline-clock.js?v=1"></script>
+</head>
+<body class="page-dashboard">
+    <nav class="navbar">
+        <h1>Zach Prod</h1>
+        <a href="/" class="active">Dashboard</a>
+        <a href="/automation">Automation</a>
+        <a href="/edition">Edition</a>
+        <a href="/channels">Chaînes</a>
+        <a href="/youtube">YouTube</a>
+        <a href="/audit">Audit</a>
+        <a href="/human-touch">Touche humaine</a>
+        <a href="/apprentissage">Apprentissage</a>
+        <a href="/config">Configuration</a>
+        <div style="margin-left:auto; display:flex; gap:1.1rem; align-items:center; font-size:0.8rem; color:#94a3b8; white-space:nowrap;" title="Etat du PC">
+            <span>CPU <b id="stCpu" style="color:#e2e8f0;">-</b>%</span>
+            <span>RAM <b id="stRam" style="color:#e2e8f0;">-</b>%</span>
+            <span>DISK <b id="stDisk" style="color:#e2e8f0;">-</b>%</span>
+            <span>GPU <b id="stGpu" style="color:#e2e8f0;">-</b></span>
+            <button class="btn" style="padding:.35rem .55rem" onclick="stopStudioTasks()">⏸ Arrêter tâches</button>
+            <button class="btn" style="padding:.35rem .55rem;background:#991b1b" onclick="shutdownStudio()">⏻ Fermer Studio</button>
+        </div>
+    </nav>
+    <script>async function stopStudioTasks(){if(!confirm('Arrêter les générations et uploads après l’opération en cours, sans fermer StudioIA ?'))return;const d=await(await fetch('/api/system/stop-tasks',{method:'POST'})).json();alert(d.message||d.erreur);}async function shutdownStudio(){if(!confirm('Fermer complètement le serveur StudioIA ? La page ne répondra plus jusqu’au prochain lancement.'))return;await fetch('/api/system/shutdown',{method:'POST'});document.body.innerHTML='<main style="padding:3rem;font-family:Segoe UI">StudioIA est fermé. Relance start_web.bat pour le rouvrir.</main>';}</script>
+
+    <div class="container">
+        {% if diagnostic %}
+        <div class="cards">
+            <div class="card">
+                <h3>Score Système</h3>
+                <div class="value">{{ diagnostic.score_pct }}%</div>
+                <div class="sub">{{ diagnostic.score }}/{{ diagnostic.score_max }}</div>
+            </div>
+            <div class="card">
+                <h3>Projets</h3>
+                <div class="value">{{ diagnostic.etapes.projets.total }}</div>
+                <div class="sub">{{ diagnostic.etapes.projets.termines }} terminés, {{ diagnostic.etapes.projets.en_cours }} en cours</div>
+            </div>
+            <div class="card">
+                <h3>Corrections</h3>
+                <div class="value">{{ stats_corrections.total_corrections }}</div>
+                <div class="sub">{{ stats_corrections.en_attente }} en attente d'analyse</div>
+            </div>
+            <div class="card">
+                <h3>Chaîne / profil actif</h3>
+                <div class="value" style="font-size:1.2rem">{{ active_channel.name if active_channel else 'Aucun profil' }}</div>
+                <div class="sub">{{ active_channel.youtube_account_id if active_channel else '—' }} · {{ (active_channel.languages or [])|join(', ') if active_channel else '' }}</div>
+                {% if channel_profiles|length > 1 %}
+                <select id="dashboardChannel" onchange="activerProfilDashboard(this.value)" style="width:100%;margin-top:.55rem">
+                    {% for channel in channel_profiles %}<option value="{{ channel.id }}" {{ 'selected' if channel.is_default else '' }}>{{ channel.name }}{{ ' — actif' if channel.is_default else '' }}</option>{% endfor %}
+                </select>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="section">
+            <h2>État des services</h2>
+            <div class="status-grid">
+                <div class="status-item">
+                    <span class="label">Ollama</span>
+                    {% set ollama = diagnostic.etapes.ollama if diagnostic else None %}
+                    <span class="badge {{ 'badge-ok' if ollama and ollama.ok else 'badge-err' }}">
+                        {{ 'OK' if ollama and ollama.ok else 'HORS LIGNE' }}
+                    </span>
+                </div>
+                <div class="status-item">
+                    <span class="label">Pexels</span>
+                    {% set pexels = diagnostic.etapes.pexels if diagnostic else None %}
+                    <span class="badge {{ 'badge-ok' if pexels and pexels.ok else 'badge-warn' }}">
+                        {{ 'OK' if pexels and pexels.ok else 'NON CONFIGURE' }}
+                    </span>
+                </div>
+                <div class="status-item">
+                    <span class="label">YouTube API</span>
+                    {% set yt = diagnostic.etapes.youtube if diagnostic else None %}
+                    <span class="badge {{ 'badge-ok' if yt and yt.ok else 'badge-warn' }}">
+                        {{ 'OK' if yt and yt.ok else 'NON CONFIGURE' }}
+                    </span>
+                </div>
+                <div class="status-item">
+                    <span class="label">Mode</span>
+                    {% set cfg = diagnostic.etapes.config if diagnostic else None %}
+                    <span class="badge badge-ok">{{ (cfg.mode if cfg else 'local')|upper }}</span>
+                </div>
+                <div class="status-item">
+                    <span class="label">Low Resource</span>
+                    <span class="badge {{ 'badge-warn' if cfg and cfg.low_resource else 'badge-ok' }}">
+                        {{ 'OUI' if cfg and cfg.low_resource else 'NON' }}
+                    </span>
+                </div>
+                <div class="status-item">
+                    <span class="label">Mode visuel</span>
+                    <span class="badge badge-ok">{{ cfg.mode_visuel if cfg else 'N/A' }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== CHAINE SOUS SURVEILLANCE ===== -->
+        <div class="section">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+                <h2>📡 Chaîne sous surveillance</h2>
+                <a href="/audit" class="btn btn-sm" style="margin-left:1rem;">Changer de chaîne cible</a>
+            </div>
+            <div id="surveillanceBlock">
+                <p style="color:#64748b; font-size:0.9rem;">Chargement de la surveillance...</p>
+            </div>
+        </div>
+
+        {% if diagnostic and diagnostic.suggestions %}
+        <div class="section">
+            <h2>Suggestions</h2>
+            <ul class="suggestions">
+                {% for s in diagnostic.suggestions %}
+                <li>{{ s }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <div class="section">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+                <h2>Projets récents — {{ active_channel.name if active_channel else 'profil actif' }}</h2>
+                <a href="#" class="btn btn-sm" onclick="runDiagnostic()">Rafraîchir le diagnostic</a>
+            </div>
+            {% if projets %}
+            <table>
+                <tr><th>Titre</th><th>Date de création</th><th>Type</th><th>Progression</th><th>Statut</th><th>Action</th></tr>
+                {% for p in projets %}
+                <tr>
+                    <td><strong>{{ p.nom }}</strong>{% if p.sujet and p.sujet != p.nom %}<div class="sub">{{ p.sujet }}</div>{% endif %}</td>
+                    <td>{{ p.created_label }}</td>
+                    <td>{{ p.type }}</td>
+                    <td>{{ p.etapes_terminees }}/{{ p.etapes_total }}</td>
+                    <td>
+                        <span class="badge {{ 'badge-ok' if p.status == 'completed' else ('badge-warn' if p.status in ['running', 'recoverable'] else '') }}">
+                            {{ p.status_label }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if p.can_stop %}
+                        <button class="btn btn-sm" onclick="arreterProjetRecent('{{ p.id }}','{{ p.job_id }}')">Arrêter</button>
+                        {% elif p.can_resume %}
+                        <button class="btn btn-sm btn-primary" onclick="reprendreProjetRecent('{{ p.id }}', {{ 'true' if p.is_shorts else 'false' }})">Reprendre</button>
+                        {% elif p.status == 'running' %}
+                        <span class="sub">En cours sur le serveur</span>
+                        {% else %}
+                        <span class="sub">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+            {% else %}
+            <p style="color:#64748b;">Aucun projet récent pour ce profil.</p>
+            {% endif %}
+        </div>
+
+        <div class="section">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem; flex-wrap:wrap; gap:0.5rem;">
+                <h2>Nettoyage &amp; completion des projets</h2>
+                <button class="btn btn-sm" onclick="analyserProjets(this)">🔍 Analyser les projets</button>
+            </div>
+            <p class="sub" style="color:#64748b; font-size:0.85rem; margin-bottom:0.8rem;">
+                Analyse d'abord, puis choisis toi-même, projet par projet, ce qui doit être <b>complété</b> (étapes manquantes) ou <b>supprimé</b>.
+            </p>
+            <div id="actionMsg" style="margin-bottom:0.5rem;"></div>
+            <div id="projetsAnalyse" style="margin-top:0.8rem;"></div>
+            <div id="completionProgress" style="display:none; margin-top:0.8rem;">
+                <div style="display:flex; justify-content:space-between; margin-bottom:0.3rem;">
+                    <span id="completionLabel" style="font-size:0.85rem; color:#cbd5e1;">Préparation...</span>
+                    <span id="completionPct" style="font-size:0.85rem; color:#94a3b8;">0%</span>
+                </div>
+                <div style="background:#1e293b; border-radius:6px; height:12px; overflow:hidden;">
+                    <div id="completionBar" style="width:0%; height:100%; background:linear-gradient(90deg,#3b82f6,#22d3ee); transition:width 0.5s;"></div>
+                </div>
+                <pre id="completionLog" style="margin-top:0.6rem; max-height:220px; overflow:auto; font-size:0.75rem; color:#94a3b8; background:#0f172a; padding:0.6rem; border-radius:6px; white-space:pre-wrap;"></pre>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        Zach Prod — Mis à jour: {{ now[:19] }}
+    </div>
+
+    <script>
+        async function reprendreProjetRecent(id, shorts) {
+            if (!confirm('Reprendre ce projet à partir des fichiers déjà valides ?')) return;
+            const route = shorts ? '/api/automation/resume-shorts/' : '/api/automation/resume/';
+            try {
+                const d = await (await fetch(route + encodeURIComponent(id), {method:'POST'})).json();
+                if (!(d.succes || d.ok)) throw new Error(d.erreur || 'Reprise impossible');
+                alert(d.message || 'Reprise démarrée.');
+                window.location.reload();
+            } catch (e) { alert('Impossible de reprendre : ' + e.message); }
+        }
+        async function arreterProjetRecent(id, jobId) {
+            if (!confirm('Demander l’arrêt de cette génération ?')) return;
+            try {
+                const d = await (await fetch('/api/automation/stop', {
+                    method:'POST', headers:{'Content-Type':'application/json'},
+                    body:JSON.stringify({job_id:jobId, reason:'user_requested'})
+                })).json();
+                if (!d.ok) throw new Error(d.erreur || 'Arrêt impossible');
+                alert(d.message || 'Arrêt demandé.');
+                window.location.reload();
+            } catch (e) { alert('Impossible d’arrêter : ' + e.message); }
+        }
+        async function activerProfilDashboard(id) {
+            try {
+                const r = await fetch('/api/channels/' + encodeURIComponent(id) + '/activate', {method:'POST'});
+                const d = await r.json();
+                if (!d.ok) throw new Error(d.erreur || 'Activation impossible');
+                window.location.reload();
+            } catch (e) { alert('Impossible de basculer : ' + e.message); }
+        }
+        async function chargerSurveillance() {
+            const block = document.getElementById('surveillanceBlock');
+            try {
+                const r = await fetch('/api/surveillance/statut');
+                const d = await r.json();
+                if (!d.ok) {
+                    block.innerHTML = `
+                        <div class="card">
+                            <p style="color:#fbbf24; margin-bottom:0.5rem;">⚠️ Aucune chaîne n'est encore sous surveillance.</p>
+                            <p class="sub" style="color:#64748b; font-size:0.85rem;">Sélectionne ta chaîne dans la page <a href="/audit" style="color:#3b82f6;">Audit</a> pour que ses stats (abonnés, vues, vidéos) restent toujours visibles ici.</p>
+                        </div>`;
+                    return;
+                }
+                const ch = d.chaine || {};
+                const dernier = (d.snapshots && d.snapshots[0]) || null;
+                block.innerHTML = `
+                    <div class="card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;">
+                            <div>
+                                <div style="font-weight:bold; font-size:1.1rem;">${ch.titre || '?'}</div>
+                                <div class="sub" style="color:#64748b; font-size:0.75rem;">Dernier contrôle : ${dernier ? new Date(dernier.date).toLocaleString('fr-FR') : 'jamais'}</div>
+                            </div>
+                            <button class="btn btn-sm" onclick="mettreAJourSurveillance()">Mettre à jour + prédictions</button>
+                        </div>
+                        <div class="cards" style="margin-bottom:0;">
+                            <div class="card"><h3>Abonnés</h3><div class="value" style="font-size:1.5rem;">${formatNombre(ch.abonnes)}</div></div>
+                            <div class="card"><h3>Vues totales</h3><div class="value" style="font-size:1.5rem;">${formatNombre(ch.vues_total)}</div></div>
+                            <div class="card"><h3>Vidéos</h3><div class="value" style="font-size:1.5rem;">${ch.videos_total}</div></div>
+                            <div class="card"><h3>Surveillance</h3><div class="value" style="font-size:1.5rem;">${d.nb_snapshots || 0}</div><div class="sub">points suivis</div></div>
+                        </div>
+                        <div id="surveillanceDetails"></div>
+                    </div>`;
+            } catch(e) {
+                block.innerHTML = `<div class="card"><p style="color:#f87171;">Erreur de chargement : ${e.message}</p></div>`;
+            }
+        }
+
+        async function mettreAJourSurveillance() {
+            const details = document.getElementById('surveillanceDetails');
+            if (!details) return;
+            details.innerHTML = '<p class="sub" style="color:#94a3b8;">Analyse complète en cours (stats + prédictions + avis IA)...</p>';
+            try {
+                const r = await fetch('/api/surveillance');
+                const d = await r.json();
+                if (!d.ok) { details.innerHTML = '<p style="color:#f87171;">' + (d.erreur || 'Erreur') + '</p>'; return; }
+
+                const evo = d.evolution;
+                let evoHtml = '';
+                if (evo) {
+                    evoHtml = `<div class="status-grid" style="margin:0.8rem 0;">
+                        <div class="status-item"><span class="label">Évolution (+${evo.jours} j)</span><span class="badge badge-ok">+${evo.abonnes_gagnes} abonnés</span></div>
+                        <div class="status-item"><span class="label">Vues gagnées</span><span class="badge badge-ok">+${formatNombre(evo.vues_gagnees)}</span></div>
+                        <div class="status-item"><span class="label">Vidéos ajoutées</span><span class="badge badge-ok">+${evo.videos_gagnees}</span></div>
+                    </div>`;
+                }
+
+                const croiss = (d.predictions && d.predictions.croissance) || {};
+                const evalIA = (d.evaluation_ia || {}).texte;
+                details.innerHTML = evoHtml + `
+                    <div class="status-grid" style="margin-bottom:0.5rem;">
+                        <div class="status-item"><span class="label">Vues/jour</span><span class="badge badge-ok">${croiss.vues_par_jour || 0}</span></div>
+                        <div class="status-item"><span class="label">Abonnés/jour</span><span class="badge badge-ok">${croiss.abonnes_par_jour || 0}</span></div>
+                        <div class="status-item"><span class="label">Confiance prédiction</span><span class="badge badge-${d.predictions && d.predictions.confiance === 'bonne' ? 'ok' : 'warn'}">${(d.predictions && d.predictions.confiance) || '-'}</span></div>
+                    </div>
+                    ${evalIA ? `<div class="status-item" style="display:block; margin-top:0.8rem;"><span class="label">Avis IA</span><div style="font-size:0.85rem; color:#cbd5e1; margin-top:0.3rem;">${evalIA.replace(/\n/g, '<br>')}</div></div>` : ''}`;
+            } catch(e) {
+                details.innerHTML = '<p style="color:#f87171;">Erreur : ' + e.message + '</p>';
+            }
+        }
+
+        function formatNombre(n) {
+            n = Number(n || 0);
+            if (n >= 1000000) return (n/1000000).toFixed(1) + 'M';
+            if (n >= 1000) return (n/1000).toFixed(1) + 'k';
+            return n;
+        }
+
+        async function runDiagnostic() {
+            const btn = event.target;
+            btn.textContent = 'Analyse en cours...';
+            btn.style.opacity = '0.5';
+            try {
+                const r = await fetch('/diagnostic/run');
+                const data = await r.json();
+                location.reload();
+            } catch(e) {
+                alert('Erreur: ' + e);
+                btn.textContent = 'Rafraîchir';
+                btn.style.opacity = '1';
+            }
+        }
+
+        // ---- Nettoyage & completion des projets ----
+        function echapperHtml(s) {
+            return String(s || '').replace(/[&<>"']/g, function(c){
+                return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+            });
+        }
+
+        async function analyserProjets(btn) {
+            const zone = document.getElementById('projetsAnalyse');
+            if (btn) { btn.textContent = 'Analyse en cours...'; btn.style.opacity = '0.5'; }
+            zone.innerHTML = '<p class="sub" style="color:#94a3b8;">Analyse des projets en cours...</p>';
+            try {
+                const r = await fetch('/api/projets/analyser');
+                const d = await r.json();
+                if (!d.succes) { zone.innerHTML = '<p style="color:#f87171;">' + echapperHtml(d.erreur || 'Erreur') + '</p>'; return; }
+                const irrecup = (d.a_supprimer || []).length;
+                let html = `
+                    <div class="status-grid" style="margin-bottom:0.8rem;">
+                        <div class="status-item"><span class="label">Projets analysés</span><span class="badge badge-ok">${d.total || 0}</span></div>
+                        <div class="status-item"><span class="label">À compléter</span><span class="badge badge-warn">${(d.a_completer || []).length}</span></div>
+                        <div class="status-item"><span class="label">Déjà terminés</span><span class="badge badge-ok">${(d.termines || []).length}</span></div>
+                        <div class="status-item"><span class="label">À supprimer</span><span class="badge badge-warn">${irrecup}</span></div>
+                    </div>`;
+                const FINS = ['termine','terminé','publie','publié','done','completed','finished'];
+                // Classement stable : le projet modifié le plus récemment apparaît en premier.
+                const projetsBruts = (d.projets || []).filter(p => p && p.type !== '?');
+                const triRecent = (a,b) => String(b.dernier_modif || '').localeCompare(String(a.dernier_modif || ''));
+                // Deux listes visuelles : reprises prioritaires, puis projets terminés.
+                const projets = projetsBruts.filter(p => p.raison === 'a_completer').sort(triRecent)
+                    .concat(projetsBruts.filter(p => p.raison !== 'a_completer').sort(triRecent));
+                const formatDate = value => {
+                    if (!value) return '—';
+                    const dt = new Date(String(value).replace(' ', 'T'));
+                    return Number.isNaN(dt.getTime()) ? echapperHtml(String(value)) : dt.toLocaleString('fr-FR', {dateStyle:'short', timeStyle:'short'});
+                };
+                html += '<div class="sub" style="margin:0.4rem 0 0.7rem;color:#aebdd2;">📌 Les projets sont classés du plus récemment modifié au plus ancien.</div>';
+                html += '<table><tr><th>Projet</th><th>Type</th><th>Dernière modification</th><th>Statut</th><th>Étapes déjà faites</th><th>Reste à faire</th><th>Taille</th><th>Action</th></tr>';
+                let section = '';
+                for (const p of projets) {
+                    if (!p || p.type === '?') continue; // pas un projet -> hors tableau
+                    // etapes deja faites
+                    let faits = [];
+                    if (p.type === 'shorts') {
+                        const e = p.etapes || {};
+                        faits.push('shorts ' + (e.shorts_ok || 0) + '/' + (e.total || 0));
+                    } else {
+                        for (const k of Object.keys(p.etapes || {})) {
+                            const v = String((p.etapes || {})[k] || '').toLowerCase();
+                            if (FINS.indexOf(v) !== -1) faits.push(k);
+                        }
+                    }
+                    const manq = (p.etapes_manquantes || []).join(', ') || '—';
+                    const verdict = p.raison === 'a_completer' ? 'à compléter'
+                        : (p.raison === 'incomplet_irrecuperable' ? 'à supprimer' : 'terminé');
+                    const badge = (p.raison === 'a_completer' || p.raison === 'incomplet_irrecuperable')
+                        ? 'badge-warn' : 'badge-ok';
+                    const nom = echapperHtml(p.nom);
+                    let actions = `<button class="btn btn-sm" onclick="ouvrirProjet('${p.nom}', 'dossier')">📂 Ouvrir</button> `;
+                    actions += `<button class="btn btn-sm" onclick="ouvrirProjet('${p.nom}', 'fichier')">📄 Fichiers</button> `;
+                    if (p.raison === 'a_completer') {
+                        actions += `<button class="btn btn-sm" onclick="completerUnProjet('${p.nom}')">✨ Compléter</button> `;
+                        actions += `<button class="btn btn-sm" onclick="supprimerUnProjet('${p.nom}')" style="color:#f87171;">🗑 Supprimer</button>`;
+                    } else if (p.raison === 'incomplet_irrecuperable') {
+                        actions += `<button class="btn btn-sm" onclick="supprimerUnProjet('${p.nom}')" style="color:#f87171;">🗑 Supprimer</button>`;
+                    }
+                    const groupe = p.raison === 'a_completer' ? 'À compléter' : 'Projets terminés';
+                    if (groupe !== section) {
+                        section = groupe;
+                        html += `<tr><td colspan="8" style="padding:0.75rem 0.6rem;color:#dbeafe;font-weight:700;background:rgba(98,167,255,.09);">${groupe}</td></tr>`;
+                    }
+                    html += `<tr>
+                        <td>${nom.slice(0,28)}</td>
+                        <td>${echapperHtml(p.type)}</td>
+                        <td style="white-space:nowrap;font-size:0.82rem;color:#cbd5e1;">${formatDate(p.dernier_modif)}</td>
+                        <td><span class="badge ${badge}">${echapperHtml(p.statut || '—')}</span> <span style="font-size:0.75rem;color:#94a3b8;">(${verdict})</span></td>
+                        <td style="font-size:0.8rem;color:#86efac;">${echapperHtml(faits.join(', ') || '—')}</td>
+                        <td style="font-size:0.8rem;color:#fbbf24;">${echapperHtml(manq)}</td>
+                        <td>${p.taille_mo} Mo</td>
+                        <td>${actions}</td>
+                    </tr>`;
+                }
+                html += '</table>';
+                zone.innerHTML = html;
+            } catch(e) {
+                zone.innerHTML = '<p style="color:#f87171;">Erreur : ' + echapperHtml(e.message) + '</p>';
+            } finally {
+                if (btn) { btn.textContent = '🔍 Analyser les projets'; btn.style.opacity = '1'; }
+            }
+        }
+
+        function msgAction(html) {
+            const m = document.getElementById('actionMsg');
+            if (m) m.innerHTML = html;
+        }
+
+        async function ouvrirProjet(nom, cible) {
+            try {
+                const r = await fetch('/api/projets/ouvrir?nom=' + encodeURIComponent(nom) + '&cible=' + encodeURIComponent(cible));
+                const d = await r.json();
+                if (!d.succes) msgAction('❌ ' + (d.erreur || 'Ouverture impossible'));
+            } catch (e) { msgAction('❌ ' + e.message); }
+        }
+
+        async function completerUnProjet(nom) {
+            if (!confirm('Compléter le projet « ' + nom + ' » ?\n\nLes étapes manquantes seront générées (Ollama/TTS, plusieurs minutes).')) return;
+            msgAction('');
+            const zone = document.getElementById('completionProgress');
+            zone.style.display = 'block';
+            document.getElementById('completionLog').textContent = 'Lancement de la complétion de « ' + nom + ' »...';
+            try {
+                const r = await fetch('/api/projets/completer/un', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({nom: nom, confirmer: true})
+                });
+                const d = await r.json();
+                if (!d.succes) { document.getElementById('completionLog').textContent = '❌ ' + (d.erreur || 'Erreur'); return; }
+                pollCompletion(nom);
+            } catch(e) {
+                document.getElementById('completionLog').textContent = '❌ ' + e.message;
+            }
+        }
+
+        async function supprimerUnProjet(nom) {
+            if (!confirm('Supprimer DÉFINITIVEMENT le projet « ' + nom + ' » ?\n\nCette action est irréversible.')) return;
+            msgAction('');
+            try {
+                const r = await fetch('/api/projets/supprimer', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({nom: nom, confirmer: true})
+                });
+                const d = await r.json();
+                if (d.succes) {
+                    msgAction('<p style="color:#86efac;">✔ Projet « ' + echapperHtml(nom) + ' » supprimé.</p>');
+                } else {
+                    msgAction('<p style="color:#f87171;">❌ ' + echapperHtml(d.erreur || 'Erreur') + '</p>');
+                }
+                analyserProjets(); // rafraîchit le tableau
+            } catch(e) {
+                msgAction('<p style="color:#f87171;">❌ ' + echapperHtml(e.message) + '</p>');
+            }
+        }
+
+        let pollTimer = null;
+        function pollCompletion(nom) {
+            if (pollTimer) clearInterval(pollTimer);
+            pollTimer = setInterval(async function() {
+                try {
+                    const r = await fetch('/api/automation/progress');
+                    const d = await r.json();
+                    const zone = document.getElementById('completionProgress');
+                    PipelineClock.update(d, 'completionLabel');
+                    const bar = document.getElementById('completionBar');
+                    const pct = document.getElementById('completionPct');
+                    const label = document.getElementById('completionLabel');
+                    const log = document.getElementById('completionLog');
+                    if (!zone || zone.style.display === 'none') { clearInterval(pollTimer); return; }
+                    if (d.pct !== undefined) bar.style.width = PipelineClock.percent(d) + '%';
+                    if (d.pct !== undefined) pct.textContent = PipelineClock.percent(d) + '%';
+                    if (d.message) label.textContent = d.message;
+                    if (d.detail) log.textContent = d.detail;
+                    if (!d.en_cours) {
+                        clearInterval(pollTimer);
+                        if (d.erreur) {
+                            log.textContent = '❌ ' + d.erreur;
+                        } else {
+                            const res = d.resultat || {};
+                            const lignes = [];
+                            if (res.fait) {
+                                lignes.push('✅ « ' + (nom || '') + ' » complété.');
+                                if (res.etapes_terminees && res.etapes_terminees.length) {
+                                    lignes.push('   Fait : ' + res.etapes_terminees.join(', '));
+                                }
+                            } else {
+                                lignes.push('⚠️ « ' + (nom || '') + ' » : échec (voir erreurs).');
+                            }
+                            if (res.erreurs && res.erreurs.length) {
+                                lignes.push('   Erreurs : ' + res.erreurs.join(' ; '));
+                            }
+                            log.textContent = lignes.join('\n');
+                            label.textContent = 'Terminé';
+                            analyserProjets(); // rafraîchit le tableau d'analyse
+                        }
+                    }
+                } catch(e) {
+                    clearInterval(pollTimer);
+                    const l = document.getElementById('completionLog');
+                    if (l) l.textContent = '❌ ' + e.message;
+                }
+            }, 2000);
+        }
+
+        document.addEventListener('DOMContentLoaded', chargerSurveillance);
+    </script>
+    <script>
+        // Stats systeme dans la barre du haut (rafraichi toutes les 2s)
+        function majStatsSysteme() {
+            fetch('/api/system/stats').then(function(r){ return r.json(); }).then(function(d){
+                if (d.cpu === undefined) return;
+                document.getElementById('stCpu').textContent = d.cpu;
+                document.getElementById('stRam').textContent = d.ram_pct;
+                var dsk = document.getElementById('stDisk');
+                dsk.textContent = (d.disque_pct !== null && d.disque_pct !== undefined) ? d.disque_pct : '—';
+                document.getElementById('stGpu').textContent = d.gpu_nom || '—';
+            }).catch(function(){});
+        }
+        setInterval(majStatsSysteme, 2000);
+        majStatsSysteme();
+    </script>
+</body>
+</html>
+

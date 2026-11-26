@@ -1,0 +1,39 @@
+/* Local, non-blocking interface motion. No animation changes job progress. */
+@keyframes zp-arrive { from { opacity:.5; transform:translateY(5px) } to { opacity:1; transform:none } }
+@keyframes zp-orbit { to { transform:rotate(360deg) } }
+@keyframes zp-welcome { from { opacity:0; transform:translateY(6px) } to { opacity:1; transform:none } }
+html.zp-motion-on .container { animation:zp-arrive .55s ease-out both; }
+html.zp-motion-on .container > .card,
+html.zp-motion-on .container > .stats-grid,
+html.zp-motion-on .container > .stat-grid { animation:zp-arrive .65s ease-out both; }
+html.zp-motion-on .container > :nth-child(2) { animation-delay:.07s; }
+html.zp-motion-on .container > :nth-child(3) { animation-delay:.12s; }
+html.zp-motion-on .container > :nth-child(4) { animation-delay:.17s; }
+.zp-motion-toggle { background:#132237; color:#c5d2e4; border:1px solid #38485f; border-radius:9px; padding:.45rem .65rem; font-size:.75rem; cursor:pointer; }
+.zp-motion-toggle:focus-visible { outline:2px solid #9abde2; outline-offset:3px; }
+html.zp-motion-on .zp-loading-visible::before { content:''; display:inline-block; width:14px; height:14px; margin-right:8px; border:2px solid #526178; border-top-color:#b4cce0; border-radius:50%; vertical-align:-2px; animation:zp-orbit 1.2s linear infinite; }
+#zp-welcome { position:fixed; right:18px; bottom:18px; z-index:1000; display:flex; align-items:center; gap:12px; padding:14px 18px; border:1px solid #3d5068; border-radius:14px; background:#101d2ef5; color:#dbe7f3; box-shadow:0 8px 24px #0004; pointer-events:none; animation:zp-welcome .25s ease-out; }
+#zp-welcome img { width:34px; height:34px; }
+#zp-welcome small { display:block; color:#aabacf; margin-top:3px; }
+.zp-demo-ring { width:28px; height:28px; border:3px solid #344c66; border-top-color:#aecde8; border-right-color:#91a9d2; border-radius:50%; }
+html.zp-motion-on .zp-demo-ring { animation:zp-orbit 1.2s linear infinite; }
+html.zp-motion-paused .zp-demo-ring { animation-play-state:paused; }
+html.zp-motion-paused .zp-loading-visible::before { animation-play-state:paused; }
+html:not(.zp-motion-on) *, html:not(.zp-motion-on) *::before, html:not(.zp-motion-on) *::after { animation:none!important; transition:none!important; }
+@media(prefers-reduced-motion:reduce) { #zp-welcome { animation:none; } }
+#zp-motion-preview { margin:auto; width:min(640px,92vw); max-height:85vh; overflow:auto; padding:28px; color:#dbe7f3; background:#101d2e; border:1px solid #526a84; border-radius:18px; box-shadow:0 20px 70px #0008; }
+#zp-motion-preview::backdrop { background:#030912bd; }
+#zp-motion-preview p { color:#adbed0; line-height:1.6; margin:14px 0; }
+.zp-preview-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:22px 0; }
+.zp-preview-grid section { min-height:145px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; border:1px solid #31465e; border-radius:12px; background:#132338; }
+.zp-preview-grid h3 { font-size:13px; color:#c3d3e2; text-align:center; }
+.zp-preview-logo { width:46px; height:46px; }
+.zp-wave { display:flex; height:32px; gap:5px; align-items:center; }
+.zp-wave i { display:block; width:5px; height:26px; border-radius:4px; background:#a8c5df; }
+@keyframes zp-wave-motion { 0%,100% { transform:scaleY(.35) } 50% { transform:scaleY(1) } }
+@keyframes zp-logo-motion { 0%,100% { transform:scale(.93); opacity:.7 } 50% { transform:scale(1); opacity:1 } }
+html.zp-motion-on .zp-wave i { animation:zp-wave-motion 1.5s ease-in-out infinite; }
+.zp-wave i:nth-child(2) { animation-delay:.15s!important; }.zp-wave i:nth-child(3) { animation-delay:.3s!important; }.zp-wave i:nth-child(4) { animation-delay:.45s!important; }.zp-wave i:nth-child(5) { animation-delay:.6s!important; }
+html.zp-motion-on .zp-preview-logo { animation:zp-logo-motion 2.4s ease-in-out infinite; }
+html.zp-motion-paused #zp-motion-preview * { animation-play-state:paused!important; }
+@media(max-width:460px) { .zp-preview-grid { grid-template-columns:1fr; }.zp-preview-grid section { min-height:110px; } }

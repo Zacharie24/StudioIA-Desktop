@@ -1,0 +1,12 @@
+{
+  "id": "educational",
+  "name": "Information et explication",
+  "description": "Contenus pédagogiques, explicatifs et structurés",
+  "version": "1.0.0",
+  "type": "contenu",
+  "langue": "multilingue",
+  "niche": "education",
+  "tags": ["information", "explication", "apprentissage"],
+  "regles_incluses": ["regles_generales", "regles_pedagogiques", "mots_a_eviter"],
+  "parametres_defaut": {"ton": "clair", "mode_visuel_conseille": "mix", "musique_style": "discret"}
+}
